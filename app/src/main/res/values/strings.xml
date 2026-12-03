@@ -80,6 +80,7 @@
     <string name="notif_freq_3">하루 3회</string>
     <string name="button_notif_test">테스트 알림 보내기</string>
     <string name="test_notif_sent">테스트 알림이 전송되었습니다.</string>
+    <string name="notif_permission_denied">알림 권한이 없어 알림을 보낼 수 없습니다. 시스템 설정에서 Breath Space의 알림을 허용해 주세요.</string>
     <string name="button_save_settings">설정 저장하기</string>
     <string name="settings_saved_success">시간 알림 설정이 저장되고 활성화되었습니다.</string>
 

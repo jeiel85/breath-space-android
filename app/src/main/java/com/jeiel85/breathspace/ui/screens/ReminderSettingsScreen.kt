@@ -1,6 +1,12 @@
 package com.jeiel85.breathspace.ui.screens
 
+import android.Manifest
+import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -21,6 +27,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import com.jeiel85.breathspace.R
 import com.jeiel85.breathspace.ui.components.CalmButton
 import com.jeiel85.breathspace.ui.components.GlassCard
@@ -44,6 +51,25 @@ fun ReminderSettingsScreen(
     var hour by remember { mutableIntStateOf(currentHour) }
     var minute by remember { mutableIntStateOf(currentMinute) }
     var frequency by remember { mutableIntStateOf(currentFrequency) }
+
+    // Android 13+ drops notifications silently without POST_NOTIFICATIONS, so enabling reminders or sending a
+    // test without it would look like it worked while nothing is ever shown. Ask first and say so when denied.
+    var testAfterPermission by remember { mutableStateOf(false) }
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            if (testAfterPermission) {
+                onSendTestNotification()
+                Toast.makeText(context, context.getString(R.string.test_notif_sent), Toast.LENGTH_SHORT).show()
+            } else {
+                enabled = true
+            }
+        } else {
+            Toast.makeText(context, context.getString(R.string.notif_permission_denied), Toast.LENGTH_LONG).show()
+        }
+        testAfterPermission = false
+    }
 
     SoftGradientBackground {
         Column(
@@ -114,7 +140,14 @@ fun ReminderSettingsScreen(
 
                         Switch(
                             checked = enabled,
-                            onCheckedChange = { enabled = it },
+                            onCheckedChange = { checked ->
+                                if (checked && !hasNotificationPermission(context)) {
+                                    testAfterPermission = false
+                                    permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                } else {
+                                    enabled = checked
+                                }
+                            },
                             colors = SwitchDefaults.colors(
                                 checkedThumbColor = DeepMidnight,
                                 checkedTrackColor = SoftPurple,
@@ -287,8 +320,13 @@ fun ReminderSettingsScreen(
                 CalmButton(
                     text = BreathStrings.BUTTON_NOTIF_TEST,
                     onClick = {
-                        onSendTestNotification()
-                        Toast.makeText(context, context.getString(R.string.test_notif_sent), Toast.LENGTH_SHORT).show()
+                        if (hasNotificationPermission(context)) {
+                            onSendTestNotification()
+                            Toast.makeText(context, context.getString(R.string.test_notif_sent), Toast.LENGTH_SHORT).show()
+                        } else {
+                            testAfterPermission = true
+                            permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        }
                     },
                     containerColor = CardMidnight,
                     contentColor = SoftPurple,
@@ -317,3 +355,8 @@ fun ReminderSettingsScreen(
         }
     }
 }
+
+private fun hasNotificationPermission(context: Context): Boolean =
+    Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
+        PackageManager.PERMISSION_GRANTED

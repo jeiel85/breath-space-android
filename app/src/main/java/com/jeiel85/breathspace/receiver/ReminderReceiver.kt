@@ -12,6 +12,7 @@ import android.util.Log
 import androidx.core.app.NotificationCompat
 import com.jeiel85.breathspace.MainActivity
 import java.util.Calendar
+import java.util.TimeZone
 
 class ReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context?, intent: Intent?) {
@@ -60,21 +61,75 @@ class ReminderReceiver : BroadcastReceiver() {
                 .build()
 
             notificationManager.notify(101, notification)
-            
-            // Auto re-schedule for the next day
-            intent?.let {
-                val freq = it.getIntExtra("FREQ", 1)
-                val hour = it.getIntExtra("HOUR", 20)
-                val min = it.getIntExtra("MIN", 0)
-                ReminderScheduler.scheduleAlarms(context, true, hour, min, freq)
-            }
         } catch (e: Exception) {
             Log.e("ReminderReceiver", "Error delivering notification", e)
+        } finally {
+            // Re-arm the next occurrence even when posting the notification failed; otherwise a single
+            // failure would stop every future reminder. The test notification never touches the schedule.
+            intent?.let { rescheduleIfScheduledAlarm(context, it) }
+        }
+    }
+
+    private fun rescheduleIfScheduledAlarm(context: Context, intent: Intent) {
+        if (intent.getBooleanExtra(ReminderScheduler.EXTRA_IS_TEST, false)) return
+        if (!intent.hasExtra(ReminderScheduler.EXTRA_FREQ)) return
+        try {
+            ReminderScheduler.scheduleAlarms(
+                context,
+                true,
+                intent.getIntExtra(ReminderScheduler.EXTRA_HOUR, 20),
+                intent.getIntExtra(ReminderScheduler.EXTRA_MIN, 0),
+                intent.getIntExtra(ReminderScheduler.EXTRA_FREQ, 1)
+            )
+        } catch (e: Exception) {
+            Log.e("ReminderReceiver", "Error re-scheduling reminders", e)
         }
     }
 }
 
 object ReminderScheduler {
+    const val EXTRA_FREQ = "FREQ"
+    const val EXTRA_HOUR = "HOUR"
+    const val EXTRA_MIN = "MIN"
+    const val EXTRA_ALARM_IDX = "ALARM_IDX"
+    const val EXTRA_IS_TEST = "IS_TEST"
+
+    /**
+     * Returns the next trigger time (epoch millis) of each daily reminder slot, each the earliest occurrence
+     * strictly after [nowMillis]. frequency 1 = base time, 2 = base and +12h, 3 = base, +8h and +16h;
+     * anything else is treated as 1. Slots are resolved as wall-clock times of day, so a slot that wraps past
+     * midnight (e.g. 20:00 + 16h = 12:00) still fires today when 12:00 is still ahead.
+     */
+    fun computeTriggerTimes(
+        nowMillis: Long,
+        hour: Int,
+        minute: Int,
+        frequency: Int,
+        timeZone: TimeZone = TimeZone.getDefault()
+    ): List<Long> {
+        val hourInterval = when (frequency) {
+            2 -> 12
+            3 -> 8
+            else -> 24
+        }
+        val maxAlarms = if (frequency in 1..3) frequency else 1
+
+        return (0 until maxAlarms).map { i ->
+            val slotHour = (hour + i * hourInterval) % 24
+            val alarmCalendar = Calendar.getInstance(timeZone).apply {
+                timeInMillis = nowMillis
+                set(Calendar.HOUR_OF_DAY, slotHour)
+                set(Calendar.MINUTE, minute)
+                set(Calendar.SECOND, 0)
+                set(Calendar.MILLISECOND, 0)
+                while (timeInMillis <= nowMillis) {
+                    add(Calendar.DAY_OF_YEAR, 1)
+                }
+            }
+            alarmCalendar.timeInMillis
+        }
+    }
+
     fun cancelAlarms(context: Context) {
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
         val intent = Intent(context, ReminderReceiver::class.java)
@@ -102,38 +157,14 @@ object ReminderScheduler {
         if (!enabled) return
 
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
-        val now = System.currentTimeMillis()
-        val baseCalendar = Calendar.getInstance().apply {
-            set(Calendar.HOUR_OF_DAY, hour)
-            set(Calendar.MINUTE, minute)
-            set(Calendar.SECOND, 0)
-            set(Calendar.MILLISECOND, 0)
-        }
+        val triggerTimes = computeTriggerTimes(System.currentTimeMillis(), hour, minute, frequency)
 
-        // Loop for frequency: 1, 2, or 3 times a day
-        // Frequency = 1: Schedule at base hour
-        // Frequency = 2: Base hour, and Base hour + 12 hours
-        // Frequency = 3: Base hour, Base hour + 8 hours, and Base hour + 16 hours
-        val hourInterval = when (frequency) {
-            2 -> 12
-            3 -> 8
-            else -> 24
-        }
-        val maxAlarms = if (frequency in 1..3) frequency else 1
-
-        for (i in 0 until maxAlarms) {
-            val alarmCalendar = (baseCalendar.clone() as Calendar).apply {
-                add(Calendar.HOUR_OF_DAY, i * hourInterval)
-                while (timeInMillis <= now) {
-                    add(Calendar.DAY_OF_YEAR, 1)
-                }
-            }
-            
+        triggerTimes.forEachIndexed { i, triggerAtMillis ->
             val intent = Intent(context, ReminderReceiver::class.java).apply {
-                putExtra("FREQ", frequency)
-                putExtra("HOUR", hour)
-                putExtra("MIN", minute)
-                putExtra("ALARM_IDX", i)
+                putExtra(EXTRA_FREQ, frequency)
+                putExtra(EXTRA_HOUR, hour)
+                putExtra(EXTRA_MIN, minute)
+                putExtra(EXTRA_ALARM_IDX, i)
             }
 
             val pendingIntent = PendingIntent.getBroadcast(
@@ -146,25 +177,24 @@ object ReminderScheduler {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                 alarmManager.setAndAllowWhileIdle(
                     AlarmManager.RTC_WAKEUP,
-                    alarmCalendar.timeInMillis,
+                    triggerAtMillis,
                     pendingIntent
                 )
             } else {
                 alarmManager.set(
                     AlarmManager.RTC_WAKEUP,
-                    alarmCalendar.timeInMillis,
+                    triggerAtMillis,
                     pendingIntent
                 )
             }
-            Log.d("ReminderScheduler", "Alarm $i scheduled at: ${alarmCalendar.time}")
+            Log.d("ReminderScheduler", "Alarm $i scheduled at: ${java.util.Date(triggerAtMillis)}")
         }
     }
 
     fun triggerTestNotification(context: Context) {
+        // Marked as a test so the receiver only posts the notification and leaves the user's schedule alone.
         val intent = Intent(context, ReminderReceiver::class.java).apply {
-            putExtra("FREQ", 1)
-            putExtra("HOUR", 20)
-            putExtra("MIN", 0)
+            putExtra(EXTRA_IS_TEST, true)
         }
         context.sendBroadcast(intent)
     }

@@ -1,5 +1,6 @@
 package com.jeiel85.breathspace.ui.screens
 
+import android.os.SystemClock
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.layout.*
@@ -8,6 +9,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -19,6 +21,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jeiel85.breathspace.R
+import com.jeiel85.breathspace.session.BreathingTimeline
 import com.jeiel85.breathspace.ui.components.BreathingOrb
 import com.jeiel85.breathspace.ui.components.BreathingPhaseText
 import com.jeiel85.breathspace.ui.components.CalmButton
@@ -32,18 +35,25 @@ fun BreathingSessionScreen(
     onSessionCompleted: () -> Unit,
     onBackToHome: () -> Unit
 ) {
-    var isPaused by remember { mutableStateOf(false) }
-    var elapsedMillis by remember { mutableLongStateOf(0L) }
-    var remainingMillis by remember { mutableLongStateOf(sessionDurationSeconds * 1000L) }
+    val totalMillis = sessionDurationSeconds * 1000L
+    // Saveable so a configuration change (rotation, dark mode, locale) does not restart the session.
+    var isPaused by rememberSaveable { mutableStateOf(false) }
+    var elapsedMillis by rememberSaveable { mutableLongStateOf(0L) }
+    val remainingMillis = (totalMillis - elapsedMillis).coerceAtLeast(0L)
 
-    // Smooth ticker update
+    // Smooth ticker update, measured against the monotonic clock so slow frames do not stretch the session
     LaunchedEffect(key1 = isPaused) {
         if (!isPaused) {
-            val period = 16L
-            while (remainingMillis > 0) {
-                delay(period)
-                elapsedMillis += period
-                remainingMillis = maxOf(0L, (sessionDurationSeconds * 1000L) - elapsedMillis)
+            val bankedMillis = elapsedMillis
+            val segmentStart = SystemClock.elapsedRealtime()
+            while (elapsedMillis < totalMillis) {
+                delay(16L)
+                elapsedMillis = BreathingTimeline.elapsedMillis(
+                    bankedMillis = bankedMillis,
+                    segmentStartMillis = segmentStart,
+                    nowMillis = SystemClock.elapsedRealtime(),
+                    totalMillis = totalMillis
+                )
             }
             onSessionCompleted()
         }

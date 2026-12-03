@@ -1,5 +1,6 @@
 package com.jeiel85.breathspace.ui.screens
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
@@ -37,6 +38,18 @@ fun SessionCompleteScreen(
     if (selectedMoodAfter.isEmpty()) {
         selectedMoodAfter = defaultMood
     }
+
+    // System back leaves this screen just like the home button, so it must record the finished session too;
+    // otherwise a completed session silently disappears from today's count and the totals.
+    // Guarded so a repeated tap/back during the exit transition cannot record the same session twice.
+    var finished by remember { mutableStateOf(false) }
+    val finishOnce: () -> Unit = {
+        if (!finished) {
+            finished = true
+            onFinish(selectedMoodAfter)
+        }
+    }
+    BackHandler(onBack = finishOnce)
 
     val completionPhraseResId = remember {
         listOf(
@@ -196,7 +209,7 @@ fun SessionCompleteScreen(
             ) {
                 CalmButton(
                     text = BreathStrings.BUTTON_GO_HOME,
-                    onClick = { onFinish(selectedMoodAfter) },
+                    onClick = finishOnce,
                     modifier = Modifier
                         .fillMaxWidth(0.85f)
                         .testTag("complete_home_btn")
