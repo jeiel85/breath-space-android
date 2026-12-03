@@ -79,6 +79,7 @@
     <string name="notif_freq_3">Three times a day</string>
     <string name="button_notif_test">Send Test Notification</string>
     <string name="test_notif_sent">Test notification has been sent.</string>
+    <string name="notif_permission_denied">Notifications are blocked, so reminders cannot be shown. Allow notifications for Breath Space in system settings.</string>
     <string name="button_save_settings">Save Preferences</string>
     <string name="settings_saved_success">Minding reminder settings saved successfully.</string>
 
