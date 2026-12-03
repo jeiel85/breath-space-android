@@ -2,6 +2,7 @@ package com.jeiel85.breathspace.ui.viewmodel
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.jeiel85.breathspace.data.database.AppDatabase
 import com.jeiel85.breathspace.data.database.BreathingSessionEntity
@@ -13,7 +14,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-class BreathViewModel(application: Application) : AndroidViewModel(application) {
+class BreathViewModel(
+    application: Application,
+    private val savedStateHandle: SavedStateHandle
+) : AndroidViewModel(application) {
     private val database = AppDatabase.getDatabase(application)
     private val repository = BreathRepository(
         database.userPreferencesDao(),
@@ -48,9 +52,16 @@ class BreathViewModel(application: Application) : AndroidViewModel(application) 
             initialValue = 0
         )
 
-    // Bridge states for current session
-    var sessionMoodBefore: String = "모르겠어요"
-    var sessionDurationSeconds: Int = 60
+    // Bridge states for current session. Kept in SavedStateHandle so that when the process is killed in the
+    // background mid-session, the restored session keeps its original length and mood instead of falling back to
+    // 60 s (which, together with the restored elapsed time, would end the session early and record the wrong length).
+    var sessionMoodBefore: String
+        get() = savedStateHandle[KEY_SESSION_MOOD_BEFORE] ?: "모르겠어요"
+        set(value) { savedStateHandle[KEY_SESSION_MOOD_BEFORE] = value }
+
+    var sessionDurationSeconds: Int
+        get() = savedStateHandle[KEY_SESSION_DURATION_SECONDS] ?: 60
+        set(value) { savedStateHandle[KEY_SESSION_DURATION_SECONDS] = value }
 
     fun completeOnboarding() {
         viewModelScope.launch {
@@ -84,5 +95,10 @@ class BreathViewModel(application: Application) : AndroidViewModel(application) 
 
     fun testNotification() {
         ReminderScheduler.triggerTestNotification(getApplication())
+    }
+
+    private companion object {
+        const val KEY_SESSION_MOOD_BEFORE = "session_mood_before"
+        const val KEY_SESSION_DURATION_SECONDS = "session_duration_seconds"
     }
 }
