@@ -113,7 +113,7 @@ Play 업로드는 [`.github/workflows/play-release.yml`](.github/workflows/play-
 - 비밀값(업로드 키스토어 base64, 스토어/키 비밀번호, 별칭, Play 서비스 계정 키)은 환경 `play`의 Secrets에만 있습니다. 업로드 키를 바꾸면 Secrets와 워크플로의 `UPLOAD_CERT_SHA256`을 함께 고쳐야 합니다.
 - 업로드 스크립트 [`tools/play-publish.ps1`](tools/play-publish.ps1)은 전역 스킬 `play-publish` 스크립트의 복사본입니다.
 
-현재 버전: `v1.0.0`
+현재 버전: `v1.0.1`
 
 ---
 
