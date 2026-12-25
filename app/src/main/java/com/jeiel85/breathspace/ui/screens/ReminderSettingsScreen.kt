@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.*
@@ -12,22 +13,28 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.jeiel85.breathspace.R
 import com.jeiel85.breathspace.ui.components.CalmButton
 import com.jeiel85.breathspace.ui.components.GlassCard
@@ -47,17 +54,37 @@ fun ReminderSettingsScreen(
 ) {
     val context = LocalContext.current
 
-    var enabled by remember { mutableStateOf(currentEnabled) }
-    var hour by remember { mutableIntStateOf(currentHour) }
-    var minute by remember { mutableIntStateOf(currentMinute) }
-    var frequency by remember { mutableIntStateOf(currentFrequency) }
+    // Saveable so a rotation or other configuration change does not throw away unsaved edits.
+    var enabled by rememberSaveable { mutableStateOf(currentEnabled) }
+    var hour by rememberSaveable { mutableIntStateOf(currentHour) }
+    var minute by rememberSaveable { mutableIntStateOf(currentMinute) }
+    var frequency by rememberSaveable { mutableIntStateOf(currentFrequency) }
+
+    // The back arrow and the system back button both leave the screen the same way: edits are kept.
+    // Nothing is written (and no alarm is re-armed) when nothing was changed.
+    val saveAndLeave: () -> Unit = {
+        if (enabled != currentEnabled || hour != currentHour || minute != currentMinute || frequency != currentFrequency) {
+            onSaveSettings(enabled, hour, minute, frequency)
+        }
+        onBack()
+    }
+    BackHandler(onBack = saveAndLeave)
+
+    // Re-checked every time the screen comes back to the front, so a permission taken away in system
+    // settings shows up here instead of leaving the switch on with no reminders arriving.
+    var permissionGranted by remember { mutableStateOf(hasNotificationPermission(context)) }
+    LifecycleResumeEffect(Unit) {
+        permissionGranted = hasNotificationPermission(context)
+        onPauseOrDispose { }
+    }
 
     // Android 13+ drops notifications silently without POST_NOTIFICATIONS, so enabling reminders or sending a
     // test without it would look like it worked while nothing is ever shown. Ask first and say so when denied.
-    var testAfterPermission by remember { mutableStateOf(false) }
+    var testAfterPermission by rememberSaveable { mutableStateOf(false) }
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
     ) { granted ->
+        permissionGranted = granted
         if (granted) {
             if (testAfterPermission) {
                 onSendTestNotification()
@@ -86,15 +113,12 @@ fun ReminderSettingsScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(
-                    onClick = {
-                        onSaveSettings(enabled, hour, minute, frequency)
-                        onBack()
-                    },
+                    onClick = saveAndLeave,
                     modifier = Modifier.testTag("reminder_back_btn")
                 ) {
                     Icon(
                         imageVector = Icons.Default.ArrowBack,
-                        contentDescription = stringResource(R.string.button_exit),
+                        contentDescription = stringResource(R.string.cd_back),
                         tint = WarmIvory
                     )
                 }
@@ -111,6 +135,7 @@ fun ReminderSettingsScreen(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
                     .padding(horizontal = 24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
@@ -123,7 +148,11 @@ fun ReminderSettingsScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column {
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(end = 12.dp)
+                        ) {
                             Text(
                                 text = BreathStrings.NOTIF_ENABLE,
                                 color = WarmIvory,
@@ -159,6 +188,19 @@ fun ReminderSettingsScreen(
                     }
                 }
 
+                if (enabled && !permissionGranted) {
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Text(
+                        text = stringResource(R.string.notif_permission_denied),
+                        color = WarmPink,
+                        fontSize = 13.sp,
+                        lineHeight = 19.sp,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("reminder_permission_notice")
+                    )
+                }
+
                 Spacer(modifier = Modifier.height(20.dp))
 
                 // Custom tactile Time Selector (Slide/Increment dials) when enabled
@@ -177,17 +219,13 @@ fun ReminderSettingsScreen(
                                 modifier = Modifier.padding(bottom = 16.dp)
                             )
 
-                            // Formatted Time output
-                            val amPmText = if (hour < 12) {
-                                if (java.util.Locale.getDefault().language == "ko") "오전" else "AM"
-                            } else {
-                                if (java.util.Locale.getDefault().language == "ko") "오후" else "PM"
-                            }
-                            val formattedHour = if (hour % 12 == 0) 12 else hour % 12
-                            val timeFormattedString = if (java.util.Locale.getDefault().language == "ko") {
-                                String.format("%s %02d시 %02d분", amPmText, formattedHour, minute)
-                            } else {
-                                String.format("%02d:%02d %s", formattedHour, minute, amPmText)
+                            // Time written the way the device's language and 12/24-hour setting write it
+                            val timeFormattedString = remember(hour, minute) {
+                                val time = java.util.Calendar.getInstance().apply {
+                                    set(java.util.Calendar.HOUR_OF_DAY, hour)
+                                    set(java.util.Calendar.MINUTE, minute)
+                                }.time
+                                android.text.format.DateFormat.getTimeFormat(context).format(time)
                             }
                             Text(
                                 text = timeFormattedString,
@@ -209,7 +247,9 @@ fun ReminderSettingsScreen(
                             ) {
                                 // Hour Setter
                                 Column(modifier = Modifier.weight(1f)) {
-                                    val hrLabel = if (java.util.Locale.getDefault().language == "ko") "시간 (시)" else "Hour"
+                                    val hrLabel = stringResource(R.string.notif_hour_label)
+                                    val hourDown = stringResource(R.string.cd_hour_decrease)
+                                    val hourUp = stringResource(R.string.cd_hour_increase)
                                     Text(hrLabel, color = MutedSlate, fontSize = 12.sp, modifier = Modifier.padding(bottom = 6.dp))
                                     Row(
                                         verticalAlignment = Alignment.CenterVertically,
@@ -221,11 +261,17 @@ fun ReminderSettingsScreen(
                                             .border(1.dp, BorderMidnight, RoundedCornerShape(12.dp))
                                             .padding(4.dp)
                                     ) {
-                                        IconButton(onClick = { hour = if (hour > 0) hour - 1 else 23 }) {
+                                        IconButton(
+                                            onClick = { hour = if (hour > 0) hour - 1 else 23 },
+                                            modifier = Modifier.semantics { contentDescription = hourDown }
+                                        ) {
                                             Text("-", color = SoftPurple, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                                         }
                                         Text(text = String.format("%02d", hour), color = WarmIvory, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-                                        IconButton(onClick = { hour = (hour + 1) % 24 }) {
+                                        IconButton(
+                                            onClick = { hour = (hour + 1) % 24 },
+                                            modifier = Modifier.semantics { contentDescription = hourUp }
+                                        ) {
                                             Text("+", color = SoftPurple, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                                         }
                                     }
@@ -233,7 +279,9 @@ fun ReminderSettingsScreen(
 
                                 // Minute Setter
                                 Column(modifier = Modifier.weight(1f)) {
-                                    val minLabel = if (java.util.Locale.getDefault().language == "ko") "분 (분)" else "Minute"
+                                    val minLabel = stringResource(R.string.notif_minute_label)
+                                    val minuteDown = stringResource(R.string.cd_minute_decrease)
+                                    val minuteUp = stringResource(R.string.cd_minute_increase)
                                     Text(minLabel, color = MutedSlate, fontSize = 12.sp, modifier = Modifier.padding(bottom = 6.dp))
                                     Row(
                                         verticalAlignment = Alignment.CenterVertically,
@@ -245,11 +293,17 @@ fun ReminderSettingsScreen(
                                             .border(1.dp, BorderMidnight, RoundedCornerShape(12.dp))
                                             .padding(4.dp)
                                     ) {
-                                        IconButton(onClick = { minute = if (minute > 0) minute - 5 else 55 }) {
+                                        IconButton(
+                                            onClick = { minute = if (minute >= 5) minute - 5 else 55 },
+                                            modifier = Modifier.semantics { contentDescription = minuteDown }
+                                        ) {
                                             Text("-", color = SoftPurple, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                                         }
                                         Text(text = String.format("%02d", minute), color = WarmIvory, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-                                        IconButton(onClick = { minute = (minute + 5) % 60 }) {
+                                        IconButton(
+                                            onClick = { minute = (minute + 5) % 60 },
+                                            modifier = Modifier.semantics { contentDescription = minuteUp }
+                                        ) {
                                             Text("+", color = SoftPurple, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                                         }
                                     }
@@ -274,9 +328,9 @@ fun ReminderSettingsScreen(
                                 horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
                                 val options = listOf(
-                                    1 to BreathStrings.NOTIF_FREQ_1,
-                                    2 to BreathStrings.NOTIF_FREQ_2,
-                                    3 to BreathStrings.NOTIF_FREQ_3
+                                    1 to stringResource(R.string.notif_freq_short_1),
+                                    2 to stringResource(R.string.notif_freq_short_2),
+                                    3 to stringResource(R.string.notif_freq_short_3)
                                 )
 
                                 options.forEach { (freq, label) ->
@@ -302,7 +356,7 @@ fun ReminderSettingsScreen(
                                         contentAlignment = Alignment.Center
                                     ) {
                                         Text(
-                                            text = label.replace("하루 ", ""),
+                                            text = label,
                                             color = if (isSel) SoftPurple else WarmIvory,
                                             fontSize = 14.sp,
                                             fontWeight = if (isSel) FontWeight.Bold else FontWeight.Normal
@@ -336,22 +390,23 @@ fun ReminderSettingsScreen(
                         .testTag("reminder_test_btn")
                 )
 
-                Spacer(modifier = Modifier.weight(1f))
-
-                // Elegant Bottom CTA to save
-                CalmButton(
-                    text = stringResource(R.string.button_save_settings),
-                    onClick = {
-                        onSaveSettings(enabled, hour, minute, frequency)
-                        Toast.makeText(context, context.getString(R.string.settings_saved_success), Toast.LENGTH_SHORT).show()
-                        onBack()
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 24.dp)
-                        .testTag("reminder_save_btn")
-                )
+                Spacer(modifier = Modifier.height(24.dp))
             }
+
+            // Bottom CTA to save, kept outside the scrolling area so it is always reachable
+            CalmButton(
+                text = stringResource(R.string.button_save_settings),
+                onClick = {
+                    onSaveSettings(enabled, hour, minute, frequency)
+                    val savedMessage = if (enabled) R.string.settings_saved_enabled else R.string.settings_saved_disabled
+                    Toast.makeText(context, context.getString(savedMessage), Toast.LENGTH_SHORT).show()
+                    onBack()
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 24.dp)
+                    .testTag("reminder_save_btn")
+            )
         }
     }
 }

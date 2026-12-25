@@ -18,6 +18,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import com.jeiel85.breathspace.R
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -67,10 +69,11 @@ fun BreathingOrb(
     glowIntensity: Float,   // Pulsing glow factor
     phaseColor: Color       // Indigo, Mint or Pink based on inhale / hold / exhale
 ) {
+    val orbDescription = stringResource(R.string.cd_breathing_orb)
     Box(
         modifier = modifier
             .size(240.dp)
-            .semantics { contentDescription = "이완을 돕는 심호흡 구체" },
+            .semantics { contentDescription = orbDescription },
         contentAlignment = Alignment.Center
     ) {
         // Glowing Background blur circle

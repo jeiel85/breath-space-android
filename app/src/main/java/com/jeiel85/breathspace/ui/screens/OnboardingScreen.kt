@@ -12,6 +12,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Notifications
@@ -27,6 +29,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.jeiel85.breathspace.R
 import com.jeiel85.breathspace.ui.components.CalmButton
 import com.jeiel85.breathspace.ui.components.GlassCard
 import com.jeiel85.breathspace.ui.components.SoftGradientBackground
@@ -49,12 +52,7 @@ fun OnboardingScreen(
     ) { isGranted ->
         onRequestNotifications(isGranted)
         if (isGranted) {
-            val toastMsg = if (java.util.Locale.getDefault().language == "ko") {
-                "알림 설정이 완료되었습니다."
-            } else {
-                "Notification settings completed."
-            }
-            Toast.makeText(context, toastMsg, Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(R.string.onboarding_notif_enabled), Toast.LENGTH_SHORT).show()
         }
         onOnboardingFinished()
     }
@@ -97,6 +95,7 @@ fun OnboardingScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
                         .padding(horizontal = 32.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -35,12 +36,18 @@ class MainActivity : ComponentActivity() {
                 val navController = rememberNavController()
                 val prefs by viewModel.userPreferences.collectAsState()
 
-                // Wait for DB preferences row to load
-                if (prefs.id == 1) {
-                    val startDest = if (prefs.isOnboardingCompleted) {
-                        if (deepLinkMood) NavRoutes.MOOD_CHECK else NavRoutes.HOME
-                    } else {
-                        NavRoutes.ONBOARDING
+                // prefs stays null until the stored row has been read, so a returning user is never shown
+                // onboarding while the database is still loading.
+                val loadedPrefs = prefs
+                if (loadedPrefs != null) {
+                    // Decided once from the first loaded value. Recomputing it when onboarding finishes would
+                    // hand NavHost a different start destination and rebuild the graph under the user.
+                    val startDest = rememberSaveable {
+                        if (loadedPrefs.isOnboardingCompleted) {
+                            if (deepLinkMood) NavRoutes.MOOD_CHECK else NavRoutes.HOME
+                        } else {
+                            NavRoutes.ONBOARDING
+                        }
                     }
 
                     BreathNavGraph(

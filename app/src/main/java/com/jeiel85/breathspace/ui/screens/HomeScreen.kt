@@ -13,7 +13,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -36,11 +35,11 @@ import java.util.Calendar
 @Composable
 fun HomeScreen(
     completedTodayCount: Int,
-    totalMinutes: Int,
+    todayDurationSeconds: Int,
     defaultSessionDurationSeconds: Int,
     onDurationSelected: (Int) -> Unit,
     onStartBreathing: () -> Unit,
-    onNavigateToSettings: () -> Unit,
+    onNavigateToHistory: () -> Unit,
     onNavigateToReminders: () -> Unit,
     onNavigateToInfo: () -> Unit
 ) {
@@ -123,16 +122,6 @@ fun HomeScreen(
                             tint = MutedSlate
                         )
                     }
-                    IconButton(
-                        onClick = onNavigateToSettings,
-                        modifier = Modifier.testTag("nav_settings_btn")
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Settings,
-                            contentDescription = stringResource(R.string.settings_title),
-                            tint = MutedSlate
-                        )
-                    }
                 }
             }
 
@@ -212,12 +201,29 @@ fun HomeScreen(
                     modifier = Modifier.fillMaxWidth(0.9f),
                     horizontalAlignment = Alignment.Start
                 ) {
-                    Text(
-                        text = BreathStrings.STATS_HEADER,
-                        color = MutedSlate,
-                        fontSize = 14.sp,
-                        modifier = Modifier.padding(bottom = 12.dp)
-                    )
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 4.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = BreathStrings.STATS_HEADER,
+                            color = MutedSlate,
+                            fontSize = 14.sp
+                        )
+                        TextButton(
+                            onClick = onNavigateToHistory,
+                            modifier = Modifier.testTag("nav_history_btn")
+                        ) {
+                            Text(
+                                text = stringResource(R.string.history_open),
+                                color = SoftPurple,
+                                fontSize = 14.sp
+                            )
+                        }
+                    }
                     
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -233,14 +239,8 @@ fun HomeScreen(
                             }
                         )
 
-                        // Stat 2: Total relaxation minutes
-                        val mins = totalMinutes / 60
-                        val secs = totalMinutes % 60
-                        val totalFormatted = if (mins > 0) {
-                            String.format(BreathStrings.STATS_UNIT_MIN_SEC, mins, secs)
-                        } else {
-                            String.format(BreathStrings.STATS_UNIT_SEC, secs)
-                        }
+                        // Stat 2: time breathed today (the all-time total is on the history screen)
+                        val totalFormatted = formatDuration(todayDurationSeconds)
                         
                         QuietStatCard(
                             modifier = Modifier.weight(1f),

@@ -6,6 +6,8 @@ import com.jeiel85.breathspace.data.database.UserPreferencesDao
 import com.jeiel85.breathspace.data.database.UserPreferencesEntity
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.util.Calendar
 
 class BreathRepository(
@@ -24,26 +26,34 @@ class BreathRepository(
         userPreferencesDao.saveUserPreferences(preferences)
     }
 
+    // The preferences live in one row that is read, copied and written back. Two updates running at the
+    // same time (finishing onboarding while the reminder defaults are saved) would each start from the
+    // same old row and the later write would undo the earlier one, so updates go through one lock.
+    private val preferencesMutex = Mutex()
+
+    private suspend fun updatePreferences(transform: (UserPreferencesEntity) -> UserPreferencesEntity) {
+        preferencesMutex.withLock {
+            saveUserPreferences(transform(getUserPreferences()))
+        }
+    }
+
     suspend fun setOnboardingCompleted(completed: Boolean) {
-        val prefs = getUserPreferences()
-        saveUserPreferences(prefs.copy(isOnboardingCompleted = completed))
+        updatePreferences { it.copy(isOnboardingCompleted = completed) }
     }
 
     suspend fun setNotificationSettings(enabled: Boolean, hour: Int, minute: Int, frequency: Int) {
-        val prefs = getUserPreferences()
-        saveUserPreferences(
-            prefs.copy(
+        updatePreferences {
+            it.copy(
                 isNotificationEnabled = enabled,
                 notificationHour = hour,
                 notificationMinute = minute,
                 notificationFrequency = frequency
             )
-        )
+        }
     }
 
     suspend fun setDefaultSessionDuration(seconds: Int) {
-        val prefs = getUserPreferences()
-        saveUserPreferences(prefs.copy(defaultSessionDuration = seconds))
+        updatePreferences { it.copy(defaultSessionDuration = seconds) }
     }
 
     // Sessions flow
@@ -62,6 +72,14 @@ class BreathRepository(
 
     suspend fun insertSession(session: BreathingSessionEntity) {
         breathingSessionDao.insertSession(session)
+    }
+
+    suspend fun deleteSession(id: Long) {
+        breathingSessionDao.deleteSession(id)
+    }
+
+    suspend fun deleteAllSessions() {
+        breathingSessionDao.deleteAllSessions()
     }
 
     private fun getStartOfToday(): Long {

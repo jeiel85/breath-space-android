@@ -1,19 +1,21 @@
 <ko-KR>
-- 앱 아이콘을 새로 그렸습니다.
-- 테스트 알림을 보내면 알림 일정이 바뀌던 문제를 고쳤습니다.
-- 재부팅, 앱 업데이트, 시간대 변경 뒤에도 알림을 다시 예약합니다.
-- 하루 2·3회 알림에서 일부 알림이 빠지던 문제를 고쳤습니다.
-- 알림 권한이 없으면 알림을 켤 때 권한을 요청합니다.
-- 호흡 세션이 설정한 시간보다 길어지던 문제와 화면 회전 때 처음으로 돌아가던 문제를 고쳤습니다.
-- 완료 화면에서 뒤로가기로 나가도 세션을 기록합니다.
+- 고른 기분에 따라 호흡 패턴이 달라집니다(긴 날숨, 고른 호흡, 박스 호흡). 세션 화면에 지금 패턴을 표시합니다.
+- 호흡 기록 화면을 추가했습니다. 기록을 하나씩 또는 모두 지울 수 있습니다.
+- 세션 중에는 화면이 꺼지지 않습니다.
+- 앱을 열 때 온보딩이 잠깐 보이던 문제를 고쳤습니다.
+- 알림 설정이 화면 회전이나 뒤로가기로 사라지던 문제와 잘못된 저장 안내를 고쳤습니다.
+- 홈의 "총 호흡 시간"을 오늘 호흡 시간으로 바로잡았습니다.
+- 작은 화면과 가로 화면에서 화면이 잘리던 문제를 고쳤습니다.
+- 영어 화면에 남아 있던 한국어를 정리했습니다.
 </ko-KR>
 
 <en-US>
-- New app icon.
-- Fixed the test notification overwriting your reminder schedule.
-- Reminders are rescheduled after a reboot, an app update, or a time zone change.
-- Fixed reminders being skipped when set to 2 or 3 times a day.
-- Turning reminders on asks for notification permission when it is missing.
-- Fixed breathing sessions running longer than the selected time and restarting on screen rotation.
-- Sessions are saved when you leave the completion screen with the back button.
+- The breathing rhythm now follows the mood you pick (longer exhale, even or box breathing) and is shown during the session.
+- New history screen: review past sessions and delete one or all of them.
+- The screen stays on during a session.
+- Fixed onboarding flashing at launch.
+- Fixed reminder edits lost on rotation or back, and a wrong "enabled" message.
+- Home now shows today's breathing time.
+- Screens scroll on small or landscape displays.
+- Removed Korean text left in the English UI.
 </en-US>

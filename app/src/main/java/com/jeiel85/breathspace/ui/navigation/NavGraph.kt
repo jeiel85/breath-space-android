@@ -9,7 +9,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import com.jeiel85.breathspace.ui.navigation.NavRoutes
+import com.jeiel85.breathspace.data.database.UserPreferencesEntity
+import com.jeiel85.breathspace.session.BreathingPattern
+import com.jeiel85.breathspace.session.Mood
 import com.jeiel85.breathspace.ui.screens.*
 import com.jeiel85.breathspace.ui.viewmodel.BreathViewModel
 
@@ -21,6 +23,7 @@ object NavRoutes {
     const val SESSION_COMPLETE = "session_complete"
     const val REMINDERS = "reminders"
     const val APP_INFO = "app_info"
+    const val HISTORY = "history"
 }
 
 @Composable
@@ -29,8 +32,11 @@ fun BreathNavGraph(
     viewModel: BreathViewModel = viewModel(),
     startDestination: String
 ) {
-    val prefs by viewModel.userPreferences.collectAsState()
+    val loadedPrefs by viewModel.userPreferences.collectAsState()
+    // MainActivity only shows this graph once the preferences are loaded; the fallback is for callers that do not wait.
+    val prefs = loadedPrefs ?: UserPreferencesEntity()
     val todaySessionsList by viewModel.todaySessions.collectAsState()
+    val allSessionsList by viewModel.allSessions.collectAsState()
     val totalCount by viewModel.totalSessionsCount.collectAsState()
     val totalDurationSec by viewModel.totalBreathingDuration.collectAsState()
 
@@ -87,7 +93,7 @@ fun BreathNavGraph(
         composable(NavRoutes.HOME) {
             HomeScreen(
                 completedTodayCount = todaySessionsList.size,
-                totalMinutes = totalDurationSec,
+                todayDurationSeconds = todaySessionsList.sumOf { it.durationSeconds },
                 defaultSessionDurationSeconds = prefs.defaultSessionDuration,
                 onDurationSelected = { seconds ->
                     viewModel.setSessionDuration(seconds)
@@ -97,9 +103,8 @@ fun BreathNavGraph(
                     viewModel.sessionDurationSeconds = prefs.defaultSessionDuration
                     navController.navigate(NavRoutes.MOOD_CHECK)
                 },
-                onNavigateToSettings = {
-                    // Set duration option is directly on HomeScreen for convenient use, fallback uses reminders
-                    navController.navigate(NavRoutes.REMINDERS)
+                onNavigateToHistory = {
+                    navController.navigate(NavRoutes.HISTORY)
                 },
                 onNavigateToReminders = {
                     navController.navigate(NavRoutes.REMINDERS)
@@ -113,13 +118,13 @@ fun BreathNavGraph(
         composable(NavRoutes.MOOD_CHECK) {
             MoodCheckScreen(
                 onMoodSelected = { mood ->
-                    viewModel.sessionMoodBefore = mood
+                    viewModel.sessionMoodBefore = mood.key
                     navController.navigate(NavRoutes.BREATHING_SESSION) {
                         popUpTo(NavRoutes.MOOD_CHECK) { inclusive = true }
                     }
                 },
                 onSkip = {
-                    viewModel.sessionMoodBefore = "모르겠어요"
+                    viewModel.sessionMoodBefore = Mood.UNSURE.key
                     navController.navigate(NavRoutes.BREATHING_SESSION) {
                         popUpTo(NavRoutes.MOOD_CHECK) { inclusive = true }
                     }
@@ -130,6 +135,7 @@ fun BreathNavGraph(
         composable(NavRoutes.BREATHING_SESSION) {
             BreathingSessionScreen(
                 sessionDurationSeconds = viewModel.sessionDurationSeconds,
+                pattern = BreathingPattern.forMood(Mood.fromStored(viewModel.sessionMoodBefore)),
                 onSessionCompleted = {
                     navController.navigate(NavRoutes.SESSION_COMPLETE) {
                         popUpTo(NavRoutes.BREATHING_SESSION) { inclusive = true }
@@ -147,7 +153,7 @@ fun BreathNavGraph(
             SessionCompleteScreen(
                 durationSeconds = viewModel.sessionDurationSeconds,
                 onFinish = { moodAfter ->
-                    viewModel.completeBreathingSession(moodAfter)
+                    viewModel.completeBreathingSession(moodAfter.key)
                     navController.navigate(NavRoutes.HOME) {
                         popUpTo(NavRoutes.SESSION_COMPLETE) { inclusive = true }
                     }
@@ -167,6 +173,19 @@ fun BreathNavGraph(
                 onSendTestNotification = {
                     viewModel.testNotification()
                 },
+                onBack = {
+                    navController.popBackStack()
+                }
+            )
+        }
+
+        composable(NavRoutes.HISTORY) {
+            HistoryScreen(
+                sessions = allSessionsList,
+                totalCount = totalCount,
+                totalDurationSeconds = totalDurationSec,
+                onDeleteSession = { id -> viewModel.deleteSession(id) },
+                onClearAll = { viewModel.clearAllSessions() },
                 onBack = {
                     navController.popBackStack()
                 }
