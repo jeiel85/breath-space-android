@@ -1,13 +1,19 @@
 <ko-KR>
-Breath Space 첫 출시입니다.
-- 부드러운 호흡 애니메이션으로 들숨, 머묾, 날숨을 안내합니다.
-- 현재 기분을 기록하고 호흡 세션 전후의 변화를 로컬에 저장합니다.
-- 원하는 시간과 빈도로 쉼 알림을 설정할 수 있습니다.
+- 앱 아이콘을 새로 그렸습니다.
+- 테스트 알림을 보내면 알림 일정이 바뀌던 문제를 고쳤습니다.
+- 재부팅, 앱 업데이트, 시간대 변경 뒤에도 알림을 다시 예약합니다.
+- 하루 2·3회 알림에서 일부 알림이 빠지던 문제를 고쳤습니다.
+- 알림 권한이 없으면 알림을 켤 때 권한을 요청합니다.
+- 호흡 세션이 설정한 시간보다 길어지던 문제와 화면 회전 때 처음으로 돌아가던 문제를 고쳤습니다.
+- 완료 화면에서 뒤로가기로 나가도 세션을 기록합니다.
 </ko-KR>
 
 <en-US>
-Initial release of Breath Space.
-- Guides inhale, hold, and exhale with a calm breathing animation.
-- Lets you record your mood before and after sessions locally on your device.
-- Supports gentle break reminders at your preferred time and frequency.
+- New app icon.
+- Fixed the test notification overwriting your reminder schedule.
+- Reminders are rescheduled after a reboot, an app update, or a time zone change.
+- Fixed reminders being skipped when set to 2 or 3 times a day.
+- Turning reminders on asks for notification permission when it is missing.
+- Fixed breathing sessions running longer than the selected time and restarting on screen rotation.
+- Sessions are saved when you leave the completion screen with the back button.
 </en-US>
