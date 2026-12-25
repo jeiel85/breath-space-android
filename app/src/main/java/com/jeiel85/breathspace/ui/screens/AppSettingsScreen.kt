@@ -2,6 +2,8 @@ package com.jeiel85.breathspace.ui.screens
 
 import android.widget.Toast
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.*
@@ -16,6 +18,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.jeiel85.breathspace.BuildConfig
 import com.jeiel85.breathspace.R
 import com.jeiel85.breathspace.ui.components.CalmButton
 import com.jeiel85.breathspace.ui.components.GlassCard
@@ -49,7 +52,7 @@ fun AppSettingsScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Default.ArrowBack,
-                        contentDescription = stringResource(R.string.button_exit),
+                        contentDescription = stringResource(R.string.cd_back),
                         tint = WarmIvory
                     )
                 }
@@ -66,6 +69,7 @@ fun AppSettingsScreen(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
                     .padding(horizontal = 24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(20.dp)
@@ -113,7 +117,7 @@ fun AppSettingsScreen(
                     )
                 }
 
-                // Settings reset option
+                // Where the data is kept
                 GlassCard(modifier = Modifier.fillMaxWidth()) {
                     Text(
                         text = stringResource(R.string.info_app_manage),
@@ -130,14 +134,14 @@ fun AppSettingsScreen(
                     )
                 }
 
-                Spacer(modifier = Modifier.weight(1f))
+                Spacer(modifier = Modifier.height(12.dp))
 
                 // Version Stamp
                 Text(
-                    text = "VERSION 1.0.1 (COMPOSE CLOUD)",
+                    text = stringResource(R.string.version_label, BuildConfig.VERSION_NAME),
                     color = MutedSlate.copy(alpha = 0.5f),
                     fontSize = 11.sp,
-                    letterSpacing = 2.sp,
+                    letterSpacing = 1.sp,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(bottom = 32.dp)
                 )

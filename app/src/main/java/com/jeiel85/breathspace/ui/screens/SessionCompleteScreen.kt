@@ -7,12 +7,15 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -24,6 +27,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jeiel85.breathspace.R
+import com.jeiel85.breathspace.session.MoodAfter
+import com.jeiel85.breathspace.ui.components.labelRes
 import com.jeiel85.breathspace.ui.components.CalmButton
 import com.jeiel85.breathspace.ui.components.SoftGradientBackground
 import com.jeiel85.breathspace.ui.theme.*
@@ -31,13 +36,10 @@ import com.jeiel85.breathspace.ui.theme.*
 @Composable
 fun SessionCompleteScreen(
     durationSeconds: Int,
-    onFinish: (String) -> Unit // returns the post-session mood to write into database
+    onFinish: (MoodAfter) -> Unit // returns the post-session mood to write into database
 ) {
-    val defaultMood = stringResource(R.string.mood_after_option_1)
-    var selectedMoodAfter by remember { mutableStateOf("") }
-    if (selectedMoodAfter.isEmpty()) {
-        selectedMoodAfter = defaultMood
-    }
+    // Saveable (enums are) so a rotation does not reset the choice to the first option.
+    var selectedMoodAfter by rememberSaveable { mutableStateOf(MoodAfter.CALM) }
 
     // System back leaves this screen just like the home button, so it must record the finished session too;
     // otherwise a completed session silently disappears from today's count and the totals.
@@ -72,19 +74,13 @@ fun SessionCompleteScreen(
         label = "border"
     )
 
-    val moodAfterOptions = listOf(
-        stringResource(R.string.mood_after_option_1),
-        stringResource(R.string.mood_after_option_2),
-        stringResource(R.string.mood_after_option_3),
-        stringResource(R.string.mood_after_option_4)
-    )
-
     SoftGradientBackground {
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .statusBarsPadding()
-                .navigationBarsPadding(),
+                .navigationBarsPadding()
+                .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceBetween
         ) {
@@ -110,7 +106,7 @@ fun SessionCompleteScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Check,
-                        contentDescription = "심호흡 완료",
+                        contentDescription = stringResource(R.string.cd_session_complete),
                         tint = SoftMint,
                         modifier = Modifier.size(36.dp)
                     )
@@ -162,7 +158,7 @@ fun SessionCompleteScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    moodAfterOptions.forEach { mood ->
+                    MoodAfter.entries.forEach { mood ->
                         val isSel = selectedMoodAfter == mood
                         val bgColor by animateColorAsState(
                             targetValue = if (isSel) SoftPurple.copy(alpha = 0.15f) else CardMidnight,
@@ -185,11 +181,11 @@ fun SessionCompleteScreen(
                                 .background(bgColor)
                                 .border(1.dp, borderColor, RoundedCornerShape(12.dp))
                                 .clickable { selectedMoodAfter = mood }
-                                .testTag("mood_after_chip_$mood"),
+                                .testTag("mood_after_chip_${mood.key}"),
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                text = mood,
+                                text = stringResource(mood.labelRes()),
                                 color = textColor,
                                 fontSize = 13.sp,
                                 fontWeight = if (isSel) FontWeight.Bold else FontWeight.Normal,
@@ -204,7 +200,7 @@ fun SessionCompleteScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(bottom = 48.dp),
+                    .padding(top = 24.dp, bottom = 48.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 CalmButton(

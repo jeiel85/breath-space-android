@@ -4,6 +4,8 @@ import android.os.SystemClock
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.PlayArrow
@@ -13,6 +15,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
@@ -21,17 +24,22 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jeiel85.breathspace.R
+import com.jeiel85.breathspace.session.BreathPhase
+import com.jeiel85.breathspace.session.BreathingPattern
 import com.jeiel85.breathspace.session.BreathingTimeline
 import com.jeiel85.breathspace.ui.components.BreathingOrb
 import com.jeiel85.breathspace.ui.components.BreathingPhaseText
 import com.jeiel85.breathspace.ui.components.CalmButton
 import com.jeiel85.breathspace.ui.components.SoftGradientBackground
+import com.jeiel85.breathspace.ui.components.nameRes
+import com.jeiel85.breathspace.ui.components.patternDetail
 import com.jeiel85.breathspace.ui.theme.*
 import kotlinx.coroutines.delay
 
 @Composable
 fun BreathingSessionScreen(
     sessionDurationSeconds: Int,
+    pattern: BreathingPattern,
     onSessionCompleted: () -> Unit,
     onBackToHome: () -> Unit
 ) {
@@ -40,6 +48,14 @@ fun BreathingSessionScreen(
     var isPaused by rememberSaveable { mutableStateOf(false) }
     var elapsedMillis by rememberSaveable { mutableLongStateOf(0L) }
     val remainingMillis = (totalMillis - elapsedMillis).coerceAtLeast(0L)
+
+    // Following the orb means not touching the phone, so the display would time out mid-session.
+    // Keep it on while the session runs and let it sleep again when paused or left.
+    val view = LocalView.current
+    DisposableEffect(view, isPaused) {
+        view.keepScreenOn = !isPaused
+        onDispose { view.keepScreenOn = false }
+    }
 
     // Smooth ticker update, measured against the monotonic clock so slow frames do not stretch the session
     LaunchedEffect(key1 = isPaused) {
@@ -59,27 +75,19 @@ fun BreathingSessionScreen(
         }
     }
 
-    val cycleDuration = 12000L // 12 seconds total per breath cycle
-    val currentCycleTime = elapsedMillis % cycleDuration
-
-    // 1. Determine active phase characteristics
-    val (phaseText, phaseColor, targetScale) = when {
-        currentCycleTime < 4000L -> {
-            // Inhale: 4 seconds (scale 0.6 -> 1.0)
-            val fraction = currentCycleTime.toFloat() / 4000L
-            val scale = 0.6f + (0.4f * fraction)
-            Triple(BreathStrings.PHASE_INHALE, SoftMint, scale)
-        }
-        currentCycleTime < 6000L -> {
-            // Hold: 2 seconds (scale stays 1.0)
-            Triple(BreathStrings.PHASE_HOLD, SoftPurple, 1.0f)
-        }
-        else -> {
-            // Exhale: 6 seconds (scale 1.0 -> 0.6)
-            val fractionExhale = (currentCycleTime - 6000L).toFloat() / 6000L
-            val scale = 1.0f - (0.4f * fractionExhale)
-            Triple(BreathStrings.PHASE_EXHALE, WarmPink, scale)
-        }
+    // Where the session is inside the breathing pattern chosen for the mood
+    val phaseState = pattern.stateAt(elapsedMillis)
+    val phase = phaseState.phase
+    val targetScale = BreathingPattern.orbScale(phaseState)
+    val phaseText = when (phase) {
+        BreathPhase.INHALE -> BreathStrings.PHASE_INHALE
+        BreathPhase.HOLD_FULL, BreathPhase.HOLD_EMPTY -> BreathStrings.PHASE_HOLD
+        BreathPhase.EXHALE -> BreathStrings.PHASE_EXHALE
+    }
+    val phaseColor = when (phase) {
+        BreathPhase.INHALE -> SoftMint
+        BreathPhase.HOLD_FULL, BreathPhase.HOLD_EMPTY -> SoftPurple
+        BreathPhase.EXHALE -> WarmPink
     }
 
     // Cinematic scaling dampener
@@ -91,7 +99,7 @@ fun BreathingSessionScreen(
 
     // Gentle pulse glow
     val animatedGlow by animateFloatAsState(
-        targetValue = if (currentCycleTime in 4000L..6000L) 1.0f else 0.75f,
+        targetValue = if (phase == BreathPhase.HOLD_FULL) 1.0f else 0.75f,
         animationSpec = tween(durationMillis = 1000, easing = LinearEasing),
         label = "orbital_glow"
     )
@@ -110,15 +118,35 @@ fun BreathingSessionScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.End
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
+                // Which breathing pattern is running
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(start = 8.dp)
+                        .testTag("session_pattern_label")
+                ) {
+                    Text(
+                        text = stringResource(pattern.nameRes()),
+                        color = WarmIvory,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Text(
+                        text = patternDetail(pattern),
+                        color = MutedSlate,
+                        fontSize = 12.sp
+                    )
+                }
                 IconButton(
                     onClick = onBackToHome,
                     modifier = Modifier.testTag("session_exit_icon")
                 ) {
                     Icon(
                         imageVector = Icons.Default.Close,
-                        contentDescription = "심호흡 그만하기",
+                        contentDescription = stringResource(R.string.cd_stop_session),
                         tint = MutedSlate
                     )
                 }
@@ -133,7 +161,10 @@ fun BreathingSessionScreen(
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
             ) {
                 Text(
                     text = timeString,
@@ -159,7 +190,7 @@ fun BreathingSessionScreen(
                 // Active instructions with beautiful transitional colors
                 BreathingPhaseText(
                     phaseText = phaseText,
-                    comfortText = if (currentCycleTime >= 6000L) stringResource(R.string.phase_comfort_exhale) else BreathStrings.PHASE_COMFORT,
+                    comfortText = if (phase == BreathPhase.EXHALE) stringResource(R.string.phase_comfort_exhale) else BreathStrings.PHASE_COMFORT,
                     phaseColor = phaseColor
                 )
             }
@@ -168,7 +199,7 @@ fun BreathingSessionScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(bottom = 48.dp, start = 24.dp, end = 24.dp),
+                    .padding(top = 8.dp, bottom = 24.dp, start = 24.dp, end = 24.dp),
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
             ) {

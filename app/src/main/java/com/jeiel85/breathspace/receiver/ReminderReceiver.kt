@@ -25,10 +25,10 @@ class ReminderReceiver : BroadcastReceiver() {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 val channel = NotificationChannel(
                     channelId,
-                    "Breath Space Reminders",
+                    context.getString(com.jeiel85.breathspace.R.string.notif_channel_name),
                     NotificationManager.IMPORTANCE_DEFAULT
                 ).apply {
-                    description = "Relaxing reminders for breathing sessions"
+                    description = context.getString(com.jeiel85.breathspace.R.string.notif_channel_description)
                 }
                 notificationManager.createNotificationChannel(channel)
             }
@@ -36,8 +36,8 @@ class ReminderReceiver : BroadcastReceiver() {
             val titlesArray = context.resources.getStringArray(com.jeiel85.breathspace.R.array.notification_titles)
             val messagesArray = context.resources.getStringArray(com.jeiel85.breathspace.R.array.notification_messages)
             
-            val title = if (titlesArray.isNotEmpty()) titlesArray.random() else "잠깐 멈춰도 괜찮아요."
-            val message = if (messagesArray.isNotEmpty()) messagesArray.random() else "잠깐 멈추고 숨을 쉬어볼까요?"
+            val title = titlesArray.randomOrNull() ?: context.getString(com.jeiel85.breathspace.R.string.app_name)
+            val message = messagesArray.randomOrNull() ?: context.getString(com.jeiel85.breathspace.R.string.app_description)
 
             val clickIntent = Intent(context, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK

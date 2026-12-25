@@ -12,26 +12,20 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.jeiel85.breathspace.ui.components.CalmButton
+import androidx.compose.ui.res.stringResource
+import com.jeiel85.breathspace.session.Mood
+import com.jeiel85.breathspace.ui.components.labelRes
 import com.jeiel85.breathspace.ui.components.MoodChip
 import com.jeiel85.breathspace.ui.components.SoftGradientBackground
 import com.jeiel85.breathspace.ui.theme.*
 
 @Composable
 fun MoodCheckScreen(
-    onMoodSelected: (String) -> Unit,
+    onMoodSelected: (Mood) -> Unit,
     onSkip: () -> Unit
 ) {
     val scrollState = rememberScrollState()
-    var selectedMood by remember { mutableStateOf<String?>(null) }
-
-    val moodOptions = listOf(
-        BreathStrings.MOOD_OPTION_1,
-        BreathStrings.MOOD_OPTION_2,
-        BreathStrings.MOOD_OPTION_3,
-        BreathStrings.MOOD_OPTION_4,
-        BreathStrings.MOOD_OPTION_5
-    )
+    var selectedMood by remember { mutableStateOf<Mood?>(null) }
 
     SoftGradientBackground {
         Column(
@@ -98,9 +92,9 @@ fun MoodCheckScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                     modifier = Modifier.fillMaxWidth(0.9f)
                 ) {
-                    moodOptions.forEach { mood ->
+                    Mood.entries.forEach { mood ->
                         MoodChip(
-                            text = mood,
+                            text = stringResource(mood.labelRes()),
                             isSelected = selectedMood == mood,
                             onClick = {
                                 selectedMood = mood
