@@ -134,7 +134,7 @@ fun AppSettingsScreen(
 
                 // Version Stamp
                 Text(
-                    text = "VERSION 1.0.0 (COMPOSE CLOUD)",
+                    text = "VERSION 1.0.1 (COMPOSE CLOUD)",
                     color = MutedSlate.copy(alpha = 0.5f),
                     fontSize = 11.sp,
                     letterSpacing = 2.sp,
