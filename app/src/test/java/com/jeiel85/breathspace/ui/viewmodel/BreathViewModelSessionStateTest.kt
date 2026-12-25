@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.jeiel85.breathspace.session.Mood
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -34,6 +35,8 @@ class BreathViewModelSessionStateTest {
     fun freshViewModelUsesDefaults() {
         val vm = BreathViewModel(app, SavedStateHandle())
         assertEquals(60, vm.sessionDurationSeconds)
-        assertEquals("모르겠어요", vm.sessionMoodBefore)
+        // The default is the stored key for "not sure". It used to be the Korean label itself, which put Korean
+        // text into the records of users running the app in English.
+        assertEquals(Mood.UNSURE.key, vm.sessionMoodBefore)
     }
 }

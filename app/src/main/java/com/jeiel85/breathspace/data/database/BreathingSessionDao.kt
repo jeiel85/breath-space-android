@@ -22,4 +22,10 @@ interface BreathingSessionDao {
 
     @Query("SELECT SUM(durationSeconds) FROM breathing_sessions")
     fun getTotalDurationFlow(): Flow<Int?>
+
+    @Query("DELETE FROM breathing_sessions WHERE id = :id")
+    suspend fun deleteSession(id: Long)
+
+    @Query("DELETE FROM breathing_sessions")
+    suspend fun deleteAllSessions()
 }
