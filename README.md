@@ -1,60 +1,41 @@
-# 숨 쉴 틈 — Breath Space
+# 숨 쉴 틈 (Breath Space)
 
-> **바쁜 일상 속에서 온전히 나를 위해 숨을 고르는 고요한 공간**
+깊은 바다의 해파리를 따라 숨을 고르는 안드로이드 앱입니다. 들이마시면 해파리가 부풀고, 내쉬면 오므라듭니다.
 
-Breath Space는 복잡한 현대 사회 속에서 잠시 속도를 늦추고, 당신만의 고유한 호흡 템포를 회복할 수 있도록 디자인된 Android 마음 챙김 및 심호흡 애플리케이션입니다.
+An Android app for paced breathing. A jellyfish in a deep sea swells as you breathe in and closes as you breathe out. No account, no internet, no ads.
 
-Breath Space is a local-first, offline-first Android mindfulness app designed to restore inner peace through slow, immersive glassmorphic animations, customized rest timing, and offline mood logs.
+![숨 쉴 틈](docs/assets/key-visual.png)
 
----
+- **기분에 맞춘 네 가지 숨**: 들숨 4·머묾 2·날숨 6, 들숨 4·날숨 8, 들숨 5·날숨 5, 4·4·4·4
+- **내 숨대로**: 누르는 동안 들이마시고 떼면 내쉽니다.
+- **물소리와 진동**: 소리는 그 자리에서 만들고, 진동으로 눈을 감고도 따라갑니다.
+- **기록 바다**: 한 번 숨 쉴 때마다 해파리가 한 마리씩 늘어 달마다 하나의 바다가 됩니다.
+- **기기 안에만**: 기록은 기기에만 있고, 앱에는 인터넷 권한이 없습니다.
 
-<p align="center">
-  <img src="docs/assets/key-visual.png" alt="Breath Space Key Visual" width="700">
-</p>
-
----
-
-## 🧘 핵심 가치 & 브랜딩
-
-- **정적인 몰입감 (Atmospheric Calm)**: 부드럽고 유려한 그라데이션 구체를 마주하며 자연스럽게 숨을 모으고 비워내도록 돕습니다.
-- **로컬 우선 정책 (Offline-First)**: 사용자의 감정 상태 기록이나 세션 통계 데이터는 외부 서버로 송출되지 않으며, 디바이스의 앱 전용 로컬 저장소에만 보관됩니다. 클라우드 백업도 비활성화되어 있습니다.
-- **일상과의 연결 (Gentle Reminders)**: 하루 중 마음에 휴식이 꼭 필요한 최적의 주기적 순간을 알림 설정으로 연결합니다.
+숨을 고르는 것을 돕는 앱이며, 병을 진단하거나 치료하지 않습니다.
 
 ---
 
-## 🛠️ 기술 스택
+## 구조
 
-| 영역 | 선택 기술 |
-|---|---|
-| **언어 (Language)** | Kotlin |
-| **UI 프레임워크** | Jetpack Compose, Material 3 |
-| **아키텍처 (Architecture)** | MVVM 아키텍처 |
-| **로컬 데이터베이스** | Room Database |
-| **비동기 처리** | Kotlin Coroutines & Flow |
-| **빌드 구성** | Gradle Kotlin DSL + 버전 카탈로그 (`libs.versions.toml`) |
-| **의존성 주입** | 수동 DI (Manual DI) |
-
----
-
-## 📦 저장소 구조
+Kotlin, Jetpack Compose, OpenGL ES 3.0, Room으로 만들었습니다. 화면 하나(`MainActivity`)에 `BreathViewModel` 하나를 두는 MVVM입니다.
 
 ```text
-breath-space/
-  app/
-    src/main/
-      java/com/jeiel85/breathspace/
-        data/         # Room Database 및 리포지토리 레이어
-        receiver/     # 심호흡 리마인더 스케줄러 및 브로드캐스트 수신기
-        ui/
-          components/ # 글래스모피즘 구체 등 공통 UI 컴포넌트
-          navigation/ # 컴포즈 네비게이션 루트 및 그래프 구성
-          screens/    # 온보딩, 홈, 심호흡 세션, 감정 체크 등 개별 화면
-          theme/      # Warm Midnight 디자인 시스템 및 테마
-          viewmodel/  # 애플리케이션 상태 관리 ViewModel
-      res/            # 다국어 리소스 (values-ko, values-en) 및 벡터 드로어블
-  docs/               # 프로젝트 기획 및 그래픽 문서 자산
-  store-graphics/     # Google Play 스토어 등록용 자산 (아이콘, 배너, 소개글)
+app/src/main/
+  assets/sea/            해파리와 물의 셰이더(GLSL), 생김새와 물빛 값(JSON)
+  java/com/jeiel85/breathspace/
+    BreathViewModel.kt   어느 화면인지, 하고 있는 숨, 기록 저장
+    session/             숨의 단계와 시간 계산(안드로이드와 무관)
+    sea/                 바다 그리기. SeaSurface가 숨을 받아 SeaRenderer로 그림
+    sense/               물소리 합성과 진동
+    ui/                  Compose 화면. 바다에 하는 말은 `Sea`를 거침
+    data/                Room 기록과 설정
+    receiver/            알림 걸기와 재부팅 뒤 되살리기
+tools/sea/               휴대폰 없이 바다를 그려 보는 미리보기(헤드리스 크롬)
+store-graphics/          Play 스토어 그림과 문구
 ```
+
+바다의 한 장면을 PC에서 그려 보려면 `python tools/sea/preview.py 결과.png 700x1120 kind:moon,water:night,t:3.9`을 씁니다.
 
 ---
 
@@ -113,7 +94,7 @@ Play 업로드는 [`.github/workflows/play-release.yml`](.github/workflows/play-
 - 비밀값(업로드 키스토어 base64, 스토어/키 비밀번호, 별칭, Play 서비스 계정 키)은 환경 `play`의 Secrets에만 있습니다. 업로드 키를 바꾸면 Secrets와 워크플로의 `UPLOAD_CERT_SHA256`을 함께 고쳐야 합니다.
 - 업로드 스크립트 [`tools/play-publish.ps1`](tools/play-publish.ps1)은 전역 스킬 `play-publish` 스크립트의 복사본입니다.
 
-현재 버전: `v1.1.0`
+현재 버전: `v2.0.0`
 
 ---
 

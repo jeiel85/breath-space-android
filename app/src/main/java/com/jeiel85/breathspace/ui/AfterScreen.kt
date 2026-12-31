@@ -42,7 +42,7 @@ fun span(seconds: Int): String = if (seconds >= 3600) { val m = (seconds + 30) /
 fun AfterScreen(model: BreathViewModel, sea: Sea) {
     val held by model.done.collectAsStateWithLifecycle(); val done: Done = held ?: return
     Tune(sea, done.mood) { depth = 0f; show = 1f; veil = 0f; middle = 0f; near = false; val from = SystemClock.elapsedRealtime(); lead = { now, _ -> val s = BreathingPattern.LONG_EXHALE.stateAt(now - from); Beat(0.15f + 0.7f * Breath.open(s), Breath.light(s)) } }
-    Box(Modifier.fillMaxSize().safeDrawingPadding(), Alignment.BottomCenter) {
+    Box(Modifier.fillMaxSize().safeDrawingPadding(), if (lowScreen()) Alignment.BottomEnd else Alignment.BottomCenter) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, bottom = 26.dp, top = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Say(if (done.breaths > 0) stringResource(R.string.done_breaths, done.breaths) else stringResource(R.string.done_time, span(done.seconds)), Type.display, align = TextAlign.Center)
             Spacer(Modifier.height(6.dp))

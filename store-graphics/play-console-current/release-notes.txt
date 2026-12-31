@@ -1,21 +1,21 @@
 <ko-KR>
-- 고른 기분에 따라 호흡 패턴이 달라집니다(긴 날숨, 고른 호흡, 박스 호흡). 세션 화면에 지금 패턴을 표시합니다.
-- 호흡 기록 화면을 추가했습니다. 기록을 하나씩 또는 모두 지울 수 있습니다.
-- 세션 중에는 화면이 꺼지지 않습니다.
-- 앱을 열 때 온보딩이 잠깐 보이던 문제를 고쳤습니다.
-- 알림 설정이 화면 회전이나 뒤로가기로 사라지던 문제와 잘못된 저장 안내를 고쳤습니다.
-- 홈의 "총 호흡 시간"을 오늘 호흡 시간으로 바로잡았습니다.
-- 작은 화면과 가로 화면에서 화면이 잘리던 문제를 고쳤습니다.
-- 영어 화면에 남아 있던 한국어를 정리했습니다.
+화면과 숨쉬기를 처음부터 다시 만들었습니다.
+
+- 깊은 바다의 해파리가 숨에 맞춰 부풀고 오므라듭니다. 기분마다 다른 해파리가 있습니다.
+- '내 숨대로': 누르는 동안 들이마시고 떼면 내쉽니다.
+- 숨을 따라 움직이는 물소리와 진동을 더했습니다.
+- 숨 쉴 때마다 해파리가 한 마리씩 늘어나는 기록 바다를 만들었습니다. 지운 기록은 되돌릴 수 있습니다.
+- 알림을 하루 세 번까지 원하는 시각에 받을 수 있습니다.
+- 전에 쓰던 기록과 알림은 그대로 이어집니다.
 </ko-KR>
 
 <en-US>
-- The breathing rhythm now follows the mood you pick (longer exhale, even or box breathing) and is shown during the session.
-- New history screen: review past sessions and delete one or all of them.
-- The screen stays on during a session.
-- Fixed onboarding flashing at launch.
-- Fixed reminder edits lost on rotation or back, and a wrong "enabled" message.
-- Home now shows today's breathing time.
-- Screens scroll on small or landscape displays.
-- Removed Korean text left in the English UI.
+Rebuilt from the ground up.
+
+- A jellyfish in a deep sea swells and closes with your breath, a different one for each mood.
+- At your own pace: press to breathe in, let go to breathe out.
+- Water sound and vibration that follow the breath.
+- Every session adds a jellyfish to your monthly sea. Deleted records can be restored.
+- Reminders at up to three times you choose.
+- Your earlier records and reminders carry over.
 </en-US>

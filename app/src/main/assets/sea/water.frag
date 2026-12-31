@@ -14,5 +14,5 @@ void main() {
   float cloud = noise(p * 2.1 + vec2(uTime * .012, -uTime * .008)) * .6 + noise(p * 4.7 - vec2(uTime * .02, 0.)) * .4; c *= .86 + .28 * cloud;
   // 해파리의 빛이 물에 번진다
   vec2 g = p - uHeartAt; float gl = exp(-dot(g, g) * 14.) * .16 + exp(-dot(g, g) * 3.2) * .075; c += uBody * gl * uAura;
-  o = vec4(c, 1.);
+  o = clean(vec4(max(c, 0.), 1.)); o.a = 1.;
 }

@@ -12,7 +12,7 @@ vec3 bellAt(float u, float v, float seed) {
   float R = mix(uBell.y, uBell.x, b), H = mix(uBell.w, uBell.z, b);
   float a = v * 1.5708 * mix(1.17, 1.0, b);
   float edge = smoothstep(.72, 1., v), lap = cos(u * uForm.z);
-  float r = pow(sin(min(a, 1.5708)), uForm.x) * (a > 1.5708 ? cos((a - 1.5708) * .9) : 1.) * R;
+  float r = pow(max(sin(min(a, 1.5708)), 1e-5), uForm.x) * (a > 1.5708 ? cos((a - 1.5708) * .9) : 1.) * R;
   float y = cos(a) * H;
   r += edge * (-quick * .30 + .05 * b) * R; y += edge * quick * .20;
   r *= 1. + uForm.w * lap * edge * .5 + .012 * sin(u * 3. + uTime * .37 + v * 3.);

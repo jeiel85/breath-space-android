@@ -15,6 +15,9 @@ uniform vec4 uHue[24];        // 먼 해파리의 빛과 때
 uniform int uCrowd;
 uniform float uShow;           // 앞의 해파리가 드러난 정도
 #define TAU 6.2831853
+float sq(float x) { return x * x; }   // pow는 밑이 음수면 값이 정해지지 않는다
+// 셈이 어긋난 점 하나가 번지는 빛을 타고 네모난 자국이 되지 않게 막는다
+vec4 clean(vec4 c) { return c.r >= 0. && c.g >= 0. && c.b >= 0. && c.a >= 0. && c.r < 64. && c.g < 64. && c.b < 64. ? c : vec4(0); }
 float hash(float n) { return fract(sin(n * 127.1) * 43758.5453); }
 float hash2(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash2(i), hash2(i + vec2(1, 0)), f.x), mix(hash2(i + vec2(0, 1)), hash2(i + 1.), f.x), f.y); }

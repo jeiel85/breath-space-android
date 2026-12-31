@@ -132,6 +132,7 @@ android {
         it.maxHeapSize = "1536m"
         it.maxParallelForks = (findProperty("forks") as String?)?.toInt() ?: 1
         it.systemProperty("robolectric.graphicsMode", "NATIVE")
+        (findProperty("shots") as String?)?.let { dir -> it.systemProperty("shots", dir) }
       }
     }
   }

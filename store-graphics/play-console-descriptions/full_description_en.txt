@@ -1,22 +1,23 @@
-Find your calm and gather your breath in the middle of a chaotic day with 'Breath Space'.
+The whole screen is a deep sea. A jellyfish swells as you breathe in and closes as you breathe out, while light runs down to the tips of its tentacles. Watch, and breathe along.
 
-Breath Space is a local-first, offline-first mindfulness and deep breathing application designed to help you slow down, restore your unique frequency, and return to your natural rhythm.
+■ A breath for how you feel
+Swipe to change the jellyfish. Each one shows its own rhythm right away.
+- When you feel calm: in 4, hold 2, out 6
+- When you feel tense: in 4, out 8
+- When you feel tired: in 5, out 5
+- When your mind is busy: in, hold, out and hold, 4 seconds each
+- At your own pace: press to breathe in, let go to breathe out. You then see how long your breaths were.
 
-Sit back and align your mind with the slow, soothing expansion and contraction of our soft floating gradient orb. Just one minute of mindful breathing is all it takes to find peaceful clarity and release built-up stress.
+■ With your eyes closed
+Follow the vibration, which rises as you breathe in and fades as you breathe out. You can also turn on a water sound that moves with the breath.
 
-[Key Features]
+■ Your records become a sea
+Every session adds a jellyfish. After a month you have that month's sea. The water changes at dawn, by day, at dusk and at night.
 
-1. Elegant Atmospheric Breathing Orb
-- Features a premium, high-resolution glassmorphic breathing orb inspired by organic aesthetics. The orb dynamically pulses in size and color opacity matching the breathing cycle (Inhale, Hold, Exhale) to keep you relaxed and visually centered.
+■ Reminders
+Up to three a day, at the times you choose.
 
-2. Mind & Mood Coherence
-- Check in with your current feelings before and after each session. Whether you are feeling 'Peaceful', 'Slightly Anxious', 'Exhausted', or 'Overthinking', the app suggests tailored breathing intervals designed to harmonize your state of mind.
+■ Only on your device
+No account and no ads. The app has no internet permission, so your records stay on your device.
 
-3. Mindful Break Reminders
-- Schedule subtle, relaxing rest alarms at your preferred hour of the day. Adjust the daily reminder frequency to easily build a habit of mindfulness in your daily routine.
-
-4. Guaranteed Offline Local Privacy
-- Your personal emotional data and session duration statistics are kept strictly confidential. The app never sends your records to any remote server; everything is stored only in the app's local device storage, with cloud backup disabled.
-
-5. Medical Disclaimer
-- Breath Space is a relaxation and deep breathing aid. It is not designed to diagnose, monitor, or treat any medical conditions.
+This app helps you pace your breathing. It does not diagnose or treat any condition. If you feel dizzy or short of breath, stop and breathe as usual.

@@ -110,9 +110,10 @@ fun BreatheScreen(model: BreathViewModel, sea: Sea) {
                 .semantics { onClick { if (session.own.inhaling) session.own.release(now()) else session.own.press(now()); true } },
         ),
     ) {
-        Column(Modifier.align(Alignment.BottomCenter).safeDrawingPadding().padding(bottom = 92.dp, start = 24.dp, end = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        val low = lowScreen()
+        Column(Modifier.align(if (low) Alignment.CenterStart else Alignment.BottomCenter).safeDrawingPadding().padding(bottom = if (low) 0.dp else 92.dp, start = 28.dp, end = 24.dp), horizontalAlignment = if (low) Alignment.Start else Alignment.CenterHorizontally) {
             val word = when { !running -> stringResource(R.string.paused); phase == null -> stringResource(R.string.own_begin); else -> stringResource(when (phase) { BreathPhase.INHALE -> R.string.do_inhale; BreathPhase.EXHALE -> R.string.do_exhale; else -> R.string.do_hold }) }
-            AnimatedContent(word, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, transitionSpec = { fadeIn(tween(500)) togetherWith fadeOut(tween(300)) }, contentAlignment = Alignment.Center, label = "word") { Say(it, Type.display, align = TextAlign.Center) }
+            AnimatedContent(word, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, transitionSpec = { fadeIn(tween(500)) togetherWith fadeOut(tween(300)) }, contentAlignment = if (low) Alignment.CenterStart else Alignment.Center, label = "word") { Say(it, Type.display, align = TextAlign.Center) }
             Spacer(Modifier.height(8.dp))
             Say(if (!running) stringResource(R.string.paused_how) else if (session.own != null) (if (count > 0) stringResource(R.string.breaths, count) else " ") else "$count", Type.count, align = TextAlign.Center)
         }
