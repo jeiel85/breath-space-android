@@ -64,6 +64,14 @@ class BreathTest {
         val s = Session(Mood.OWN, 60); s.resume(0); s.own!!.press(58_000); assertFalse(s.done(61_000)); s.own!!.release(61_500); assertTrue(s.done(61_500)); assertNull(s.state(1_000))
     }
 
+    @Test fun `멈춰 있던 시간은 내 날숨 길이에 들어가지 않는다`() {
+        val s = Session(Mood.OWN, 60); val o = s.own!!; s.resume(0)
+        o.press(0); o.release(3_000); o.press(8_000); o.release(11_000); s.pause(12_000); s.resume(312_000)
+        o.press(313_000); o.release(316_000); o.press(321_000)
+        assertEquals(2, o.count); assertEquals(5f, o.exhaleSeconds, 0.01f); assertEquals(3f, o.inhaleSeconds, 0.01f)
+        s.pause(322_000); assertFalse("누른 채로 멈춰도 들숨이 남지 않는다", o.inhaling)
+    }
+
     @Test fun `지난 숨을 되짚는다`() {
         val t = Trace(0f); for (i in 0..600) t.put(i / 60f, i / 600f)
         assertEquals(0.5f, t.at(5f), 0.005f); assertEquals(1f, t.at(20f), 0.001f); assertEquals("그보다 앞은 처음 값", 0f, t.at(-3f), 0.001f)

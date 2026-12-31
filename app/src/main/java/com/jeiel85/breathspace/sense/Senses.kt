@@ -7,10 +7,12 @@ import android.media.AudioFormat
 import android.media.AudioManager
 import android.media.AudioTrack
 import android.os.Build
+import android.os.VibrationAttributes
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
 import android.util.Log
+import androidx.annotation.RequiresApi
 import com.jeiel85.breathspace.session.BreathPhase
 
 /** 물소리를 스피커나 이어폰으로 낸다. 다른 소리가 끼어들면(전화 등) 스스로 멎는다. */
@@ -84,14 +86,22 @@ class Pulse(context: Context) {
     fun play(phase: BreathPhase, millis: Long) {
         if (!present) return
         if (!fine) { single(if (phase == BreathPhase.INHALE || phase == BreathPhase.EXHALE) 30 else 14); return }
+        if (Build.VERSION.SDK_INT < 26) return
         val beats = beats(phase, millis) ?: return single(16)
-        motor!!.vibrate(VibrationEffect.createWaveform(beats.first, beats.second, -1))
+        send(VibrationEffect.createWaveform(beats.first, beats.second, -1))
     }
 
     fun stop() { motor?.cancel() }
 
     @Suppress("DEPRECATION")
-    private fun single(ms: Long) { if (Build.VERSION.SDK_INT >= 26) motor?.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE)) else motor?.vibrate(ms) }
+    private fun single(ms: Long) { if (Build.VERSION.SDK_INT >= 26) send(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE)) else motor?.vibrate(ms) }
+
+    /** 용도를 밝히지 않으면 터치 반응으로 여겨, 휴대폰의 터치 진동을 꺼 둔 사람에게는 울리지 않는다. */
+    @RequiresApi(26)
+    private fun send(effect: VibrationEffect) {
+        if (Build.VERSION.SDK_INT >= 33) motor?.vibrate(effect, VibrationAttributes.createForUsage(VibrationAttributes.USAGE_MEDIA))
+        else @Suppress("DEPRECATION") motor?.vibrate(effect, AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).build())
+    }
 
     companion object {
         /** 떨림의 길이와 세기. 머무는 동안은 한 번만 짧게 떨므로 null. */

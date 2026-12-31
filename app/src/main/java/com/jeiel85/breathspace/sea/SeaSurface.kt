@@ -31,7 +31,7 @@ class SeaSurface(context: Context, private val onFail: () -> Unit) : GLSurfaceVi
     /** 해파리를 화면 가운데로 내리는 정도. 숨 쉬는 동안에는 글이 적어 1로 둔다. */
     @Volatile var middle = 0f
     @Volatile var seeds: List<Pair<Long, Mood>> = emptyList()
-        set(value) { field = value; crowd = null }
+        set(value) { field = value; stale = true }
 
     private val prefs = context.getSharedPreferences("sea", Context.MODE_PRIVATE)
     private val renderer = SeaRenderer(context.assets)
@@ -40,7 +40,9 @@ class SeaSurface(context: Context, private val onFail: () -> Unit) : GLSurfaceVi
     private val trace = Trace(0.5f)
     private val history = FloatArray(66)
     @Volatile private var changed = 0L
-    @Volatile private var crowd: Crowd? = null
+    /** 무리를 다시 모아야 하는지. [crowd]는 그리는 스레드만 만지고, 다른 스레드는 이 표시만 남긴다. */
+    @Volatile private var stale = true
+    private var crowd = Crowd()
     private var crowdNear = false
     private var open = 0.5f; private var time = 0f; private var last = 0L; private var fall = 0f
     private var nowDepth = 0f; private var nowShow = 1f; private var nowVeil = 0f; private var nowPage = -1f; private var gather = 0f; private var nowMiddle = 0f
@@ -71,7 +73,7 @@ class SeaSurface(context: Context, private val onFail: () -> Unit) : GLSurfaceVi
 
     override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) { try { renderer.start(); post { made = true; beat() } } catch (e: IllegalStateException) { fail(e) } }
 
-    override fun onSurfaceChanged(gl: GL10?, width: Int, height: Int) { crowd = null; if (!broken) try { renderer.resize(width, height) } catch (e: IllegalStateException) { fail(e) } }
+    override fun onSurfaceChanged(gl: GL10?, width: Int, height: Int) { stale = true; if (!broken) try { renderer.resize(width, height) } catch (e: IllegalStateException) { fail(e) } }
 
     override fun onDrawFrame(gl: GL10?) {
         if (broken) return
@@ -88,15 +90,16 @@ class SeaSurface(context: Context, private val onFail: () -> Unit) : GLSurfaceVi
         fun ease(from: Float, to: Float, rate: Float) = from + (to - from) * (1 - exp(-dt * rate))
         nowPage = ease(nowPage, page, 9f); nowDepth = ease(nowDepth, depth, 1.1f); nowShow = ease(nowShow, show, 2.4f); nowVeil = ease(nowVeil, veil, 6f); nowMiddle = ease(nowMiddle, middle, 1.6f)
         fall -= dt * nowDepth * 0.30f
-        if (crowd == null || crowdNear != near) {
+        if (stale || crowdNear != near) {
             // 기록 화면으로 오갈 때는 흩어졌다가 새 자리에 모인다.
             gather = ease(gather, -0.05f, 5f)
-            if (gather <= 0.02f || crowd == null) {
-                crowdNear = near; gather = 0f
-                crowd = Crowd.of(seeds.map { it.first }, seeds.map { jellies.getValue(it.second).body }, renderer.frame, near)
+            if (gather <= 0.02f || stale) {
+                stale = false; gather = 0f
+                val all = seeds; crowdNear = near
+                crowd = Crowd.of(all.map { it.first }, all.map { jellies.getValue(it.second).body }, renderer.frame, crowdNear)
             }
         } else gather = ease(gather, 1f, 1.3f)
-        val mates = crowd!!.let { c -> Crowd(c.at, FloatArray(c.hue.size) { if (it % 4 == 3) c.hue[it] else c.hue[it] * gather * (1 - 0.55f * nowMiddle) }, c.count) }
+        val mates = crowd.let { c -> Crowd(c.at, FloatArray(c.hue.size) { if (it % 4 == 3) c.hue[it] else c.hue[it] * gather * (1 - 0.55f * nowMiddle) }, c.count) }
         val pages = Mood.pages; val i = nowPage.toInt().coerceIn(0, pages.lastIndex); val f = (nowPage - i).coerceIn(0f, 1f)
         val jelly = jellies.getValue(pages[i]).let { a -> if (f > 0.001f) a.toward(jellies.getValue(pages[(i + 1).coerceAtMost(pages.lastIndex)]), f) else a }
         val rise = (1 - nowShow) * 2.6f

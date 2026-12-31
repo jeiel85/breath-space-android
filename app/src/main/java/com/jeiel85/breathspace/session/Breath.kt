@@ -70,6 +70,9 @@ class OwnBreath {
         inhaling = false; inhale = now - since; since = now
     }
 
+    /** 숨쉬기를 멈춘다. 마치지 못한 숨은 버려서, 멈춰 있던 시간이 날숨 길이로 세어지지 않게 한다. */
+    fun rest() { inhaling = false; started = false; inhale = 0 }
+
     /** 부푸는 빠르기는 4초에 가득, 오므라드는 빠르기는 6초에 다 비우는 정도. 끝에 가까울수록 느려진다. */
     fun step(dt: Float) {
         val goal = if (inhaling) 1f else 0f

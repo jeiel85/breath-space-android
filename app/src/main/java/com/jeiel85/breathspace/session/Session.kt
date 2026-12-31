@@ -19,7 +19,7 @@ class Session(val mood: Mood, seconds: Int, banked: Long = 0) {
 
     fun resume(now: Long) { if (!running) since = now }
 
-    fun pause(now: Long) { bank = elapsed(now); since = -1; own?.release(now) }
+    fun pause(now: Long) { bank = elapsed(now); since = -1; own?.rest() }
 
     fun elapsed(now: Long): Long { val s = since; return if (s < 0) bank else BreathingTimeline.elapsedMillis(bank, s, now, total) }
 
