@@ -2,7 +2,7 @@
 #
 # - 태그 vX.Y.Z가 올라오면 그 버전을 올립니다(AGENTS.md 버전 규칙: build.gradle.kts·CHANGELOG·README를 먼저 맞춘 뒤 태그).
 # - Actions 화면에서 손으로 돌릴 수도 있습니다(version 입력). dry_run을 켜면 빌드·서명 확인·트랙 조회까지만 하고 올리지 않습니다.
-# 비밀값은 GitHub 환경 'play'에만 있고, 그 환경은 jeiel85의 승인을 받아야 실행됩니다(main 브랜치·v* 태그만).
+# 비밀값은 GitHub 환경 'play'에만 있고, 그 환경은 main 브랜치와 v* 태그에서만 쓸 수 있습니다. 승인 단계는 없어 태그를 밀면 바로 올라갑니다.
 name: Play release
 
 on:

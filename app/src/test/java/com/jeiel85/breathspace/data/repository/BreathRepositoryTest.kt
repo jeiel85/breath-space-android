@@ -38,8 +38,13 @@ class BreathRepositoryTest {
         val rows = MutableStateFlow<List<BreathingSessionEntity>>(emptyList())
         private var nextId = 1L
 
-        override suspend fun insertSession(session: BreathingSessionEntity) {
-            rows.value = listOf(session.copy(id = nextId++)) + rows.value
+        override suspend fun insertSession(session: BreathingSessionEntity): Long {
+            rows.value = listOf(session.copy(id = nextId)) + rows.value
+            return nextId++
+        }
+
+        override suspend fun setMoodAfter(id: Long, mood: String) {
+            rows.value = rows.value.map { if (it.id == id) it.copy(moodAfter = mood) else it }
         }
 
         override fun getAllSessionsFlow(): Flow<List<BreathingSessionEntity>> = rows

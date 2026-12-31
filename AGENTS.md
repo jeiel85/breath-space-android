@@ -53,7 +53,7 @@ git push origin v1.0.0
 ## 3. Play Store 자산 관리
 
 - 스토어 자산 수정 시에는 `store-graphics/` 하위 파일들을 교체하며, 변경 사유를 반드시 `CHANGELOG.md`와 커밋 메시지에 명확하게 기록합니다.
-- `release-notes.txt` 작성 시에는 `<ko>` 및 `<en>` 태그 형태로 구분하여 다국어 지원에 맞춘 릴리즈 노트를 출력합니다.
+- `release-notes.txt` 작성 시에는 `<ko-KR>` 및 `<en-US>` 태그 형태로 구분하여 다국어 지원에 맞춘 릴리즈 노트를 출력합니다.
 
 ### 릴리즈 산출물 바탕화면 내보내기
 
@@ -68,4 +68,4 @@ git push origin v1.0.0
 - `BreathSpace-vX.Y.Z-vcN.aab`
 - `BreathSpace-vX.Y.Z-vcN-release-notes.txt`
 
-TXT는 `store-graphics/play-console-current/release-notes.txt`를 원본으로 사용하며, `<ko>` 및 `<en>` 블록이 모두 있어야 합니다.
+TXT는 `store-graphics/play-console-current/release-notes.txt`를 원본으로 사용하며, `<ko-KR>` 및 `<en-US>` 블록이 모두 있어야 합니다.

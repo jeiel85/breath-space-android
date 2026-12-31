@@ -10,9 +10,18 @@ enum class Mood(val key: String, private val legacyLabels: Set<String>) {
     TENSE("tense", setOf("조금 긴장돼요", "Slightly Anxious")),
     TIRED("tired", setOf("지쳤어요", "Exhausted")),
     BUSY_MIND("busy_mind", setOf("생각이 많아요", "Overthinking")),
-    UNSURE("unsure", setOf("모르겠어요", "Not Sure"));
+    UNSURE("unsure", setOf("모르겠어요", "Not Sure")),
+
+    /** The user's own rhythm: press to breathe in, let go to breathe out. */
+    OWN("own", emptySet());
+
+    /** The rhythm this mood is guided with, or null when the user sets the pace. */
+    val pattern: BreathingPattern? get() = if (this == OWN) null else BreathingPattern.forMood(this)
 
     companion object {
+        /** What the home screen offers, in swipe order. UNSURE only appears in records from 1.x. */
+        val pages = listOf(CALM, TENSE, TIRED, BUSY_MIND, OWN)
+
         fun fromStored(value: String?): Mood? {
             if (value == null) return null
             return entries.firstOrNull { it.key == value || it.legacyLabels.contains(value) }
