@@ -9,7 +9,10 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface BreathingSessionDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertSession(session: BreathingSessionEntity)
+    suspend fun insertSession(session: BreathingSessionEntity): Long
+
+    @Query("UPDATE breathing_sessions SET moodAfter = :mood WHERE id = :id")
+    suspend fun setMoodAfter(id: Long, mood: String)
 
     @Query("SELECT * FROM breathing_sessions ORDER BY timestamp DESC")
     fun getAllSessionsFlow(): Flow<List<BreathingSessionEntity>>

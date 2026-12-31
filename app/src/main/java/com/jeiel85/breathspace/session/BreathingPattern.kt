@@ -30,6 +30,16 @@ enum class BreathingPattern(
     val cycleMillis: Long
         get() = (inhaleSeconds + holdFullSeconds + exhaleSeconds + holdEmptySeconds) * 1000L
 
+    fun seconds(phase: BreathPhase): Int = when (phase) {
+        BreathPhase.INHALE -> inhaleSeconds
+        BreathPhase.HOLD_FULL -> holdFullSeconds
+        BreathPhase.EXHALE -> exhaleSeconds
+        BreathPhase.HOLD_EMPTY -> holdEmptySeconds
+    }
+
+    /** A session always ends on a finished exhale: [totalMillis] rounded up to whole cycles. */
+    fun whole(totalMillis: Long): Long = (totalMillis + cycleMillis - 1) / cycleMillis * cycleMillis
+
     fun stateAt(elapsedMillis: Long): BreathPhaseState {
         var remaining = elapsedMillis.coerceAtLeast(0L) % cycleMillis
         val phases = listOf(
@@ -59,7 +69,7 @@ enum class BreathingPattern(
             Mood.TENSE -> LONG_EXHALE
             Mood.TIRED -> EVEN
             Mood.BUSY_MIND -> BOX
-            Mood.CALM, Mood.UNSURE, null -> STANDARD
+            Mood.CALM, Mood.UNSURE, Mood.OWN, null -> STANDARD
         }
 
         /** Orb size for a point in the cycle: grows on the inhale, shrinks on the exhale, still on holds. */

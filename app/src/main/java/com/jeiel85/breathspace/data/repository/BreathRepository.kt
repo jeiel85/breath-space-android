@@ -70,9 +70,10 @@ class BreathRepository(
     val totalBreathingDurationFlow: Flow<Int> = breathingSessionDao.getTotalDurationFlow()
         .map { it ?: 0 }
 
-    suspend fun insertSession(session: BreathingSessionEntity) {
-        breathingSessionDao.insertSession(session)
-    }
+    /** Returns the id of the stored row, so the mood picked afterwards can be added to it. */
+    suspend fun insertSession(session: BreathingSessionEntity): Long = breathingSessionDao.insertSession(session)
+
+    suspend fun setMoodAfter(id: Long, mood: String) = breathingSessionDao.setMoodAfter(id, mood)
 
     suspend fun deleteSession(id: Long) {
         breathingSessionDao.deleteSession(id)

@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.util.Log
+import com.jeiel85.breathspace.data.Options
 import com.jeiel85.breathspace.data.database.AppDatabase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -22,16 +23,9 @@ class ReminderRestoreReceiver : BroadcastReceiver() {
         val pendingResult = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                val prefs = AppDatabase.getDatabase(appContext).userPreferencesDao().getUserPreferences()
-                if (prefs != null) {
-                    ReminderScheduler.scheduleAlarms(
-                        appContext,
-                        prefs.isNotificationEnabled,
-                        prefs.notificationHour,
-                        prefs.notificationMinute,
-                        prefs.notificationFrequency
-                    )
-                }
+                val options = Options(appContext)
+                if (!options.adopted) options.adopt(AppDatabase.getDatabase(appContext).userPreferencesDao().getUserPreferences())
+                ReminderScheduler.sync(appContext)
             } catch (e: Exception) {
                 Log.e("ReminderRestoreReceiver", "Failed to restore reminders after ${intent.action}", e)
             } finally {

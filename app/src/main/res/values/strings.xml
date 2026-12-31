@@ -1,155 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Breath Space</string>
-    <string name="app_description">A calm space for mindful deep breathing</string>
+    <string name="app_title">Breath Space</string>
 
-    <!-- Onboarding -->
-    <string name="onboarding_title_0">It is okay to pause for a moment.</string>
-    <string name="onboarding_title_1">Now is the time to gather your breath.</string>
-    <string name="onboarding_title_2">We will move slowly at your own pace.</string>
-    <string name="onboarding_desc_0">When your busy day demands a mindful pause, we are always here.</string>
-    <string name="onboarding_desc_1">Close your eyes and focus entirely on yourself. A short breath is more than enough.</string>
-    <string name="onboarding_desc_2">We will quietly remind you when a brief rest is needed during the day.</string>
-    <string name="allow_notifications_prompt">We will quietly remind you when a brief rest is needed.</string>
-    <string name="onboarding_button_next">Next</string>
-    <string name="onboarding_button_start">Get Started</string>
-    <string name="onboarding_skip">Skip</string>
+    <string name="when_calm">When you feel calm</string>
+    <string name="when_tense">When you feel tense</string>
+    <string name="when_tired">When you feel tired</string>
+    <string name="when_busy">When your mind is busy</string>
+    <string name="when_own">At your own pace</string>
+    <string name="when_unsure">Just a few breaths</string>
+    <string name="own_how">Press to breathe in, let go to breathe out</string>
+    <string name="inhale">In</string>
+    <string name="hold">Hold</string>
+    <string name="exhale">Out</string>
+    <string name="part">%1$s %2$d</string>
+    <string name="start">Start</string>
+    <string name="first_note">If you feel dizzy, stop and breathe as usual.</string>
+    <string name="seconds">%1$d sec</string>
+    <string name="minutes">%1$d min</string>
+    <string name="hours">%1$d hr</string>
+    <string name="hours_minutes">%1$d hr %2$d min</string>
+    <string name="minutes_seconds">%1$d min %2$d sec</string>
 
-    <!-- Home Greetings -->
-    <string name="greeting_morning">Good morning. Shall we begin today\'s first breath slowly?</string>
-    <string name="greeting_day">Time to pause and catch your breath.</string>
-    <string name="greeting_night">Thank you for your hard work today. Let\'s unwind slowly now.</string>
+    <string name="do_inhale">Breathe in</string>
+    <string name="do_hold">Hold</string>
+    <string name="do_exhale">Breathe out</string>
+    <string name="own_begin">Press and breathe in</string>
+    <string name="breaths">Breaths: %1$d</string>
+    <string name="paused">Paused</string>
+    <string name="paused_how">Tap to continue</string>
+    <string name="pause">Pause</string>
+    <string name="resume">Continue</string>
+    <string name="stop">Stop</string>
+    <string name="sound_on">Turn on water sound</string>
+    <string name="sound_off">Turn off water sound</string>
+    <string name="touch_on">Turn on vibration</string>
+    <string name="touch_off">Turn off vibration</string>
 
-    <!-- Home Stats -->
-    <string name="stats_header">Today\'s Breathing Stats</string>
-    <string name="stats_completed_today">Sessions Today</string>
-    <string name="stats_total_time">Time Today</string>
-    <string name="stats_unit_sessions">times</string>
-    <string name="stats_unit_min_sec">%1$02dm %2$02ds</string>
-    <string name="stats_unit_sec">%1$ds</string>
-    <string name="not_started_yet">No sessions recorded today yet.</string>
+    <string name="done_breaths">Breaths taken: %1$d</string>
+    <string name="done_time">You breathed for %1$s</string>
+    <string name="done_line">%1$s, one more jellyfish in your sea</string>
+    <string name="done_own">In %1$.1f sec, out %2$.1f sec</string>
+    <string name="after_question">How is it now?</string>
+    <string name="after_calm">Calm</string>
+    <string name="after_lighter">Lighter</string>
+    <string name="after_same">The same</string>
+    <string name="after_unsure">Not sure</string>
+    <string name="after_then">→ %1$s</string>
+    <string name="again">Once more</string>
+    <string name="finish">Finish</string>
 
-    <!-- Mood Check Screen -->
-    <string name="mood_check_question">How is your mind feeling right now?</string>
-    <string name="mood_check_subtitle">Pick how you feel and the session uses a breathing rhythm chosen for it.</string>
-    <string name="mood_option_1">Peaceful</string>
-    <string name="mood_option_2">Slightly Anxious</string>
-    <string name="mood_option_3">Exhausted</string>
-    <string name="mood_option_4">Overthinking</string>
-    <string name="mood_option_5">Not Sure</string>
-    <string name="mood_skip">Just Start</string>
+    <string name="log_open">Records</string>
+    <string name="log_sum">Sessions: %1$d, %2$s</string>
+    <string name="log_empty">Each time you breathe, one more jellyfish joins this sea.</string>
+    <string name="log_empty_month">No records this month.</string>
+    <string name="month_before">Previous month</string>
+    <string name="month_after">Next month</string>
+    <string name="erase_one">Delete %1$s</string>
+    <string name="erased">Deleted</string>
+    <string name="undo">Undo</string>
+    <string name="close">Close</string>
 
-    <!-- Breathing Session -->
-    <string name="phase_inhale">Inhale slowly</string>
-    <string name="phase_hold">Hold gently</string>
-    <string name="phase_exhale">Exhale softly</string>
-    <string name="phase_comfort">It is okay. All you need to do right now is breathe.</string>
-    <string name="phase_comfort_exhale">Slowly empty your chest and let go</string>
-
-    <!-- Breathing Buttons -->
-    <string name="button_pause">Pause</string>
-    <string name="button_resume">Resume</string>
-    <string name="button_exit">Exit</string>
-
-    <!-- Session Complete Screen -->
-    <string name="complete_title_1">Well done. Just catching your breath is enough.</string>
-    <string name="complete_title_2">We hope you feel a little lighter now.</string>
-    <string name="complete_title_3">Remember the depth of this breath.</string>
-    <string name="button_retry">Breathe Again</string>
-    <string name="button_go_home">Return Home</string>
-    <string name="complete_subtitle">You breathed slowly and deeply for %1$d seconds.</string>
-    <string name="mood_after_question">How do your body and mind feel now?</string>
-    <string name="mood_after_option_1">Peaceful</string>
-    <string name="mood_after_option_2">Refreshed</string>
-    <string name="mood_after_option_3">The Same</string>
-    <string name="mood_after_option_4">Not Sure</string>
-
-    <!-- Settings & Notifications -->
     <string name="settings_title">Settings</string>
-    <string name="settings_meditation_time">Default Breathing Time</string>
-    <string name="comp_duration_1">1 min</string>
-    <string name="comp_duration_3">3 min</string>
-    <string name="comp_duration_5">5 min</string>
-    <string name="notif_settings_title">Notification Settings</string>
-    <string name="notif_enable">Enable Reminders</string>
-    <string name="notif_enable_desc">Receive gentle resting reminders during the day.</string>
-    <string name="notif_time_select">Reminder Scheduled Time</string>
-    <string name="notif_frequency_select">Daily Frequency</string>
-    <string name="notif_freq_1">Once a day</string>
-    <string name="notif_freq_2">Twice a day</string>
-    <string name="notif_freq_3">Three times a day</string>
-    <string name="button_notif_test">Send Test Notification</string>
-    <string name="test_notif_sent">Test notification has been sent.</string>
-    <string name="notif_permission_denied">Notifications are blocked, so reminders cannot be shown. Allow notifications for Breath Space in system settings.</string>
-    <string name="button_save_settings">Save Preferences</string>
-    <string name="settings_saved_enabled">Reminder settings saved. Reminders are on.</string>
-    <string name="settings_saved_disabled">Reminder settings saved. Reminders are off.</string>
+    <string name="section_guide">While you breathe</string>
+    <string name="set_sound">Water sound</string>
+    <string name="set_sound_note">Comes in and goes out with each breath. Best with earphones.</string>
+    <string name="set_touch">Vibration</string>
+    <string name="set_touch_note">Rises as you breathe in, fades as you breathe out. Works with your eyes closed.</string>
+    <string name="section_remind">Reminders</string>
+    <string name="set_remind">Remind me to breathe</string>
+    <string name="set_remind_note">Up to three times a day, at the times you set.</string>
+    <string name="remind_blocked">Notifications are off for this app</string>
+    <string name="remind_blocked_go">Turn them on in system settings</string>
+    <string name="change">Change</string>
+    <string name="add_time">Add a time</string>
+    <string name="try_remind">Send one now</string>
+    <string name="section_know">Good to know</string>
+    <string name="know_body">This app helps you pace your breathing. It does not diagnose or treat any condition. If you feel dizzy or short of breath, stop and breathe as usual.</string>
+    <string name="know_data">Your records stay on this device. The app does not use the internet, and removing it removes them.</string>
+    <string name="erase_all">Delete all records</string>
+    <string name="erase_all_ask">Delete all records?</string>
+    <string name="erase_all_note">This deletes %1$d records and cannot be undone.</string>
+    <string name="erase">Delete</string>
+    <string name="keep">Keep</string>
+    <string name="privacy">Privacy policy</string>
+    <string name="font_license">Font license</string>
+    <string name="version">Version %1$s</string>
 
-    <!-- Disclaimer -->
-    <string name="medical_disclaimer_title">Disclaimer &amp; Info</string>
-    <string name="medical_disclaimer_text">This app is a relaxation and breathing aid. It is not designed to diagnose, monitor, or treat any medical conditions.</string>
-    <string name="info_title">Information &amp; Disclaimers</string>
-    <string name="info_app_story">Breath Space is created to restore your unique frequency from the chaotic speed of modern life. Sit back and align your mind with the slow expansion of our soft floating orb.</string>
-    <string name="info_app_manage">Local Storage</string>
-    <string name="info_app_privacy">Your records never leave your phone. Data is stored only in local app storage, and cloud backup is disabled.</string>
-
-    <!-- Breathing patterns -->
-    <string name="pattern_standard">Standard breathing</string>
-    <string name="pattern_long_exhale">Longer exhale</string>
-    <string name="pattern_even">Even breathing</string>
-    <string name="pattern_box">Box breathing</string>
-    <string name="pattern_detail_simple">In %1$d s · Out %2$d s</string>
-    <string name="pattern_detail_hold">In %1$d s · Hold %2$d s · Out %3$d s</string>
-    <string name="pattern_detail_box">In %1$d s · Hold %2$d s · Out %3$d s · Hold %4$d s</string>
-
-    <!-- History -->
-    <string name="history_title">Breathing History</string>
-    <string name="history_open">View history</string>
-    <string name="history_summary">%1$d sessions in total · %2$s</string>
-    <string name="history_empty">No sessions recorded yet.</string>
-    <string name="history_mood_line">Before: %1$s · After: %2$s</string>
-    <string name="history_delete_item">Delete this record</string>
-    <string name="history_clear_all">Clear all</string>
-    <string name="history_clear_title">Clear all records?</string>
-    <string name="history_clear_message">Every breathing session and mood record will be deleted. This cannot be undone.</string>
-    <string name="history_clear_confirm">Delete</string>
-    <string name="button_cancel">Cancel</string>
-
-    <!-- Reminder screen -->
-    <string name="notif_hour_label">Hour</string>
-    <string name="notif_minute_label">Minute</string>
-    <string name="notif_freq_short_1">Once</string>
-    <string name="notif_freq_short_2">Twice</string>
-    <string name="notif_freq_short_3">3 times</string>
-    <string name="onboarding_notif_enabled">Reminders are on, every day at 8 PM.</string>
     <string name="notif_channel_name">Breathing reminders</string>
-    <string name="notif_channel_description">Reminders to take a breathing session</string>
-
-    <!-- Accessibility -->
-    <string name="cd_back">Back</string>
-    <string name="cd_stop_session">Stop the breathing session</string>
-    <string name="cd_session_complete">Session complete</string>
-    <string name="cd_breathing_orb">Breathing orb</string>
-    <string name="cd_hour_decrease">Earlier hour</string>
-    <string name="cd_hour_increase">Later hour</string>
-    <string name="cd_minute_decrease">Earlier minute</string>
-    <string name="cd_minute_increase">Later minute</string>
-
-    <string name="version_label">Version %1$s</string>
-
-    <!-- String Arrays / Fallbacks -->
-    <string-array name="notification_titles">
-        <item>It\'s okay to pause for a bit.</item>
-        <item>A moment of quiet</item>
-        <item>Gather your breath</item>
-        <item>Value of a peaceful minute</item>
-        <item>Calm within you</item>
-    </string-array>
-    
-    <string-array name="notification_messages">
-        <item>Shall we stop and take a slow breath?</item>
-        <item>It is okay to let things go for a moment now.</item>
-        <item>Can we spend 1 minute collecting our focus?</item>
-        <item>Even when busy, your breath is on your side.</item>
-        <item>It\'s time for a short, soothing rest.</item>
-    </string-array>
+    <string name="notif_channel_description">Sent at the times you set</string>
+    <string name="notif_title">Time to breathe</string>
+    <string name="notif_text">One minute is enough for five breaths.</string>
 </resources>
