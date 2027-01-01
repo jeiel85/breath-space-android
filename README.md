@@ -82,6 +82,16 @@ store-graphics/          Play 스토어 그림과 문구
 ./gradlew :app:exportReleaseToDesktop
 ```
 
+### GitHub 릴리스 APK
+
+GitHub에 올리는 APK는 Play와 다른 키로 서명합니다. `-Pchannel=github`를 붙이면 `.keystore/github-release-signing.properties`(`storeFile`·`storePassword`·`keyAlias`·`keyPassword`)의 키를 쓰고, 파일이 없거나 채널 이름이 틀리면 빌드가 멈춥니다. 붙이지 않으면 Play 키로 서명합니다.
+
+```bash
+./gradlew :app:assembleRelease -Pchannel=github
+```
+
+- 서명이 달라 Play 판과 GitHub 판은 서로 덮어 설치할 수 없습니다. 바꾸려면 앱을 지우고 다시 설치해야 하며, 지울 때 기기 안의 기록도 함께 지워집니다.
+
 ### Play 출시 (GitHub Actions)
 
 Play 업로드는 [`.github/workflows/play-release.yml`](.github/workflows/play-release.yml)이 합니다. 올리는 트랙은 지금 쓰는 비공개 테스트(`alpha`) 하나이며, 프로덕션에는 올리지 않습니다.

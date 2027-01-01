@@ -5,6 +5,7 @@ import org.gradle.api.provider.Property
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.InputFile
 import org.gradle.api.tasks.TaskAction
+import java.util.Properties
 
 abstract class ExportReleaseToDesktopTask : DefaultTask() {
   @get:Input
@@ -90,12 +91,28 @@ android {
   }
 
   signingConfigs {
+    // Play와 GitHub는 서로 다른 키로 서명하므로 한쪽 빌드로 다른 쪽을 업데이트할 수 없습니다.
+    // 기본은 Play이고, GitHub 릴리스 APK는 -Pchannel=github로 빌드합니다.
     create("release") {
-      val keystorePath = System.getenv("KEYSTORE_PATH") ?: "${rootDir}/.keystore/my-upload-key.jks"
-      storeFile = file(keystorePath)
-      storePassword = System.getenv("STORE_PASSWORD") ?: "android"
-      keyAlias = System.getenv("KEY_ALIAS") ?: "upload"
-      keyPassword = System.getenv("KEY_PASSWORD") ?: "android"
+      when (val channel = findProperty("channel") ?: "play") {
+        "play" -> {
+          val keystorePath = System.getenv("KEYSTORE_PATH") ?: "${rootDir}/.keystore/my-upload-key.jks"
+          storeFile = file(keystorePath)
+          storePassword = System.getenv("STORE_PASSWORD") ?: "android"
+          keyAlias = System.getenv("KEY_ALIAS") ?: "upload"
+          keyPassword = System.getenv("KEY_PASSWORD") ?: "android"
+        }
+        "github" -> {
+          val signing = rootProject.file(".keystore/github-release-signing.properties")
+          require(signing.exists()) { "GitHub 릴리스 서명 정보가 없습니다: $signing" }
+          val properties = Properties().apply { signing.inputStream().use { load(it) } }
+          storeFile = rootProject.file(properties.getProperty("storeFile"))
+          storePassword = properties.getProperty("storePassword")
+          keyAlias = properties.getProperty("keyAlias")
+          keyPassword = properties.getProperty("keyPassword")
+        }
+        else -> error("알 수 없는 채널 '$channel': play 또는 github만 쓸 수 있습니다")
+      }
     }
     create("debugConfig") {
       storeFile = file("${rootDir}/debug.keystore")
